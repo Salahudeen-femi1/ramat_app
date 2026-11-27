@@ -286,14 +286,14 @@ export default function Register() {
           <Text className="text-center text-gray-400 leading-7 mb-10">
             By signing up, you agree to our{" "}
             <Text
-              onPress={() => router.push("/(screen)/(termOfUSe)")}
+              onPress={() => router.push('/(screen)/(legal)/(pages)/TermOfUse')}
               className="text-[#0B6E4F] font-semibold"
             >
               Terms of Use
             </Text>
             {" "}and{" "}
             <Text
-              onPress={() => router.push("/(screen)/(privacyPolicy)")}
+              onPress={() => router.push('/(screen)/(legal)/(pages)/PrivacyPolicyScreen')}
               className="text-[#0B6E4F] font-semibold"
             >
               Privacy Policy

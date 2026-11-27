@@ -41,7 +41,8 @@ export default function Index() {
   const padding = usePadding();
 
 
-  const { data: foods = [], isLoading, isError, refetch: refreshFoodItems } = useQuery<FoodProps[]>({
+  const { data: foods = [], isLoading, isError, refetch: 
+    refreshFoodItems } = useQuery<FoodProps[]>({
     queryKey: ["foods", activeTab],
     queryFn: () => getMenuService(activeTab),
   });

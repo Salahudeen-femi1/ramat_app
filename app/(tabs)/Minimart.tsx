@@ -86,19 +86,19 @@ const Minimart = () => {
         <View className="flex-row items-center gap-4">
           <Pressable
             onPress={() => setSearchModal(true)}
-            className="mr-1 w-20 h-20 p-2 rounded-full bg-gray-100 items-center justify-center">
+            className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
             <Ionicons name="search" size={24} color="#2D5A27" />
           </Pressable>
 
           <Pressable
-            className="mr-1 w-20 h-20 p-2 rounded-full bg-gray-100 items-center justify-center">
+            className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
             <Ionicons name="scan" size={26} color="#2D5A27" />
           </Pressable>
 
           <TouchableOpacity
             onPress={() => router.push('/(screen)/(cart)')}
             activeOpacity={0.8}
-            className="w-20 h-20 p-2 rounded-full bg-gray-100 items-center justify-center"
+            className="w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center"
           >
             <Ionicons name="cart" size={26} color="#2D5A27" />
           </TouchableOpacity>

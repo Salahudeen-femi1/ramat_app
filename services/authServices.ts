@@ -74,6 +74,8 @@ export const getMenuService = async (category: string, params?: {
         search: params.query
       } : undefined
   });
+  
+  console.log(response.data);
   const items = (response.data?.items ?? []) as Array<
     Omit<FoodProps, "id" | "extras"> & {
       id?: string;
@@ -185,3 +187,41 @@ export const paymentInitializer = async (data: {
   const response = await api.post('/payment/initialize', data)
   return response.data;
 }
+
+export const forgotPassword = async (data: {email: string}) => {
+ const response = await api.post('/auth/forgot-password', data)
+ return response.data
+}
+
+export const resetPassword = async (data: {
+  email: string;
+  otp: string;
+  newPassword: string;
+}) => {
+  const response = await api.post('/auth/reset-password', data);
+  return response.data;
+};
+
+export const rateApp = async (data: { stars: number; review: string }) => {
+  const stars = Number(data?.stars);
+  const review = typeof data?.review === 'string' ? data.review.trim() : '';
+
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    throw new Error('Rating must be a whole number between 1 and 5.');
+  }
+
+  const payload = {
+    stars,
+    review,
+  };
+
+  const response = await api.post('/rating/add', payload);
+  return response.data;
+};
+
+export const deleteAccountService = async () => {
+  const response = await api.delete('/user/delete-account');
+  return response.data;
+}
+
+

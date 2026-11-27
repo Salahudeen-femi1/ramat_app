@@ -19,10 +19,12 @@ import { Feather } from "@expo/vector-icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useCallback, useEffect } from "react";
-import { ActivityIndicator, Pressable, StatusBar, Text, View } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import { ActivityIndicator, Animated, Easing, Pressable, StatusBar, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 import './globals.css';
+import { image } from "./constants/image";
+import { Image } from "react-native";
 
 const queryClient = new QueryClient();
 
@@ -142,14 +144,51 @@ function RootLayoutContent() {
 }
 
 function SessionLoadingScreen() {
+  const entrance = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.timing(entrance, {
+      toValue: 1,
+      duration: 650,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+
+    animation.start();
+    return () => animation.stop();
+  }, [entrance]);
+
   return (
-    <View className="flex-1 items-center justify-center bg-primary px-8">
-      <StatusBar barStyle="light-content" backgroundColor="#2D5A27" />
-      <Text className="text-center text-3xl font-poppinsBold text-white">
-        Ramat Pickup
-      </Text>
-      <ActivityIndicator className="mt-6" size="small" color="#FFFFFF" />
-      <Text className="mt-3 text-center text-white/80">
+    <View className="flex-1 items-center justify-center bg-white px-8">
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+      <Animated.View
+        className="items-center justify-center"
+        style={{
+          opacity: entrance,
+          transform: [
+            { translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) },
+            { scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) },
+          ],
+        }}
+      >
+        <Image
+          source={image.loginbag}
+          style={{ width: 112, height: 112 }}
+          resizeMode="contain"
+        />
+
+        <View className="mt-3">
+          <Text className="text-center text-3xl font-poppinsBold text-primary">
+            Ramat
+          </Text>
+          <Text className="text-center text-3xl font-poppinsBold text-primary">
+            Pickup
+          </Text>
+        </View>
+      </Animated.View>
+      <ActivityIndicator className="mt-6" size="small" color="#2D5A27" />
+      <Text className="mt-3 text-center text-primary">
         Getting things ready...
       </Text>
     </View>

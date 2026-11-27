@@ -16,6 +16,8 @@ import {
 import Toast from "react-native-toast-message";
 import ConfirmDialog from "../Component/modal/ConfirmDialog";
 import { useAuth } from "@/context/AuthContext";
+import { deleteAccountService } from "@/services/authServices";
+import { useMutation } from "@tanstack/react-query";
 
 const profilePage = [
   {
@@ -69,8 +71,23 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleConfirmDelete = () => {
 
+  const deleteAccountMutation = useMutation({
+      mutationFn: deleteAccountService,
+      onSuccess: () => {
+        setOpenDeleteModal(false);
+        router.replace("/(auth)/register");
+
+        Toast.show({ type: 'success', text1: 'Account Deleted', text2: 'Your account has been successfully deleted' });
+      },
+      onError: (error: any) => {
+        console.error("Delete account failed:", error);
+        Toast.show({ type: 'error', text1: 'Error', text2: 'Failed to delete account' });
+      }
+    });
+
+  const handleConfirmDelete = () => {
+    deleteAccountMutation.mutate();
   }
 
   const displayName = user ? `${user.first_name} ${user.last_name}` : "User";
@@ -110,7 +127,7 @@ export default function ProfileScreen() {
           <View className="flex-row items-center gap-2 px-6 py-2 rounded-full bg-white/20 mt-1">
             <Ionicons name="mail-outline" size={22} color="white" />
             <Text className="text-white text-[18px] font-poppinsMedium">
-              {displayEmail}
+              {displayEmail.slice(0, 25) + (displayEmail.length > 25 ? "..." : "")}
             </Text>
           </View>
 
@@ -161,43 +178,54 @@ export default function ProfileScreen() {
             </View>
           ))}
 
-          {/* Logout */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handleLogout}
-            className="py-5 flex-row items-center gap-5"
-          >
+          <View>
+            {/* Logout */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleLogout}
+              className="py-5 flex-row items-center gap-5"
+            >
 
-            <View className="w-14 h-14 rounded-full bg-[#F6B8B8] items-center justify-center">
+              <View className="w-14 h-14 rounded-full bg-[#F6B8B8] items-center justify-center">
 
-              <MaterialCommunityIcons
-                name="logout"
-                size={22}
-                color="#C62828"
-              />
-            </View>
+                <MaterialCommunityIcons
+                  name="logout"
+                  size={22}
+                  color="#C62828"
+                />
+              </View>
 
-            <Text className="text-[#C62828] text-[18px] font-poppinsMedium">
-              Logout
-            </Text>
+              <Text className="text-[#C62828] text-[18px] font-poppinsMedium">
+                Logout
+              </Text>
 
-          </TouchableOpacity>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleDeleteAccount}
+              className="py-3 rounded-[30px] flex-row justify-center mt-5 items-center bg-[#F6B8B8]"
+            >
+
+              <View className="w-14 h-14 rounded-full items-center justify-center">
+
+                <MaterialCommunityIcons
+                  name="trash-can"
+                  size={22}
+                  color="#C62828"
+                />
+              </View>
+
+              <Text className="text-[#C62828] text-[18px] font-poppinsMedium">
+                Delete Account
+              </Text>
+
+            </TouchableOpacity>
+
+          </View>
+
         </View>
 
-        <Pressable
-        onPress={handleDeleteAccount}
-        className="flex-row items-center justify-center"
-        >
-          <Ionicons
-            name="trash-outline"
-            size={18}
-            color="#14532D"
-          />
-
-          <Text className="text-black text-[13px] font-poppinsMedium">
-            Delete Account
-          </Text>
-        </Pressable>
       </ScrollView>
 
       <ConfirmDialog

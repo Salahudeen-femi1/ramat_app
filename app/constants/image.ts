@@ -25,5 +25,7 @@ export const image = {
     onboard1: require('../assets/images/onboard1.png'),
     onboard2: require('../assets/images/onboard2.png'),
     onboard3: require('../assets/images/onboard3.png'),
+    forgotlock: require('../assets/images/forgotlock.png'),
+    loginbag: require('../assets/images/loginbag.png'),
     
 }

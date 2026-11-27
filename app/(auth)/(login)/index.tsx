@@ -36,7 +36,7 @@ export default function Login() {
   const { height } = useWindowDimensions()
   const { signIn } = useAuth()
   const padding = usePadding()
-  const pinInputRef = useRef<TextInput>(null)
+  const pinInputRef = useRef<any>(null)
 
   const mutation = useMutation<
     { token: string; user: { role: string } },
@@ -100,7 +100,7 @@ export default function Login() {
 
   // / Gently floats its children up and down (the hero cards and the bag).
   function Float({ distance, duration, style, children }: {
-    distance: number; duration: number; style?: any; children: React.ReactNode;
+    distance: number; duration: number; style?: any; children?: React.ReactNode;
   }) {
     const t = useRef(new Animated.Value(0)).current;
     useEffect(() => {
@@ -154,26 +154,10 @@ export default function Login() {
         </Float>
       </View>
 
-      {/* Header: brand + guest, in frosted pills */}
-      {/* <SafeAreaView edges={['top']} style={styles.headerWrap} pointerEvents="box-none">
-        <View style={styles.header}>
-          <View style={styles.glass}>
-            <View style={styles.logo}>
-              <Ionicons name="bag-handle-outline" size={17} color={C.primary} />
-            </View>
-            <Text style={styles.brand}>RAMAT PICKUP</Text>
-          </View>
-          <Pressable accessibilityRole="button" onPress={() => { }}>
-            <View style={[styles.glass, { paddingLeft: 20, paddingRight: 20 }]}>
-              <Text style={styles.guest}>Continue as guest</Text>
-            </View>
-          </Pressable>
-        </View>
-      </SafeAreaView> */}
-
       {/* ── Sheet ────────────────────────────────────────── */}
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
         style={[styles.sheetWrap, { top: Math.min(262, height * 0.31) }]}
       >
         <ScrollView
@@ -201,14 +185,14 @@ export default function Login() {
                 autoCorrect={false}
                 spellCheck={false}
                 returnKeyType="next"
-                onSubmitEditing={() => pinInputRef.current?.focus()}
+                // onSubmitEditing={() => pinInputRef.current?.focus()}
                 value={formik.values.email}
                 onChangeText={formik.handleChange('email')}
                 onBlur={(event) => {
                   formik.handleBlur('email')(event);
-                  setFocused(null);
+                  // setFocused(null);
                 }}
-                onFocus={() => setFocused('email')}
+                // onFocus={() => setFocused('email')}
               />
             </View>
 
@@ -229,11 +213,12 @@ export default function Login() {
                 onChangeText={formik.handleChange('pin')}
                 onBlur={(event) => {
                   formik.handleBlur('pin')(event);
-                  setFocused(null);
+                  // setFocused(null);
                 }}
                 keyboardType="number-pad"
                 maxLength={4}
-                onFocus={() => setFocused('pin')}
+                // onFocus={() => setFocused('pin')}
+                className='focus:border-primary'
               />
               <Pressable
                 accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
@@ -250,8 +235,10 @@ export default function Login() {
             ) : null}
           </View>
 
-          <Pressable accessibilityRole="button" onPress={() => { }} style={styles.forgot}>
-            <Text style={styles.forgotText}>Forgot password?</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/(auth)/(forgetPassword)')} style={styles.forgot}>
+            <Text 
+              className='font-poppinsMedium'
+              style={styles.forgotText}>Forgot password?</Text>
           </Pressable>
 
           <Pressable
@@ -371,7 +358,15 @@ const styles = StyleSheet.create({
   guest: { fontFamily: F.medium, fontSize: 14, color: '#FDFBF7' },
 
   // sheet
-  sheetWrap: { position: 'absolute', left: 0, right: 0, top: 262, bottom: 0, zIndex: 1, elevation: 12 },
+  sheetWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 262,
+    bottom: 0,
+    zIndex: 1,
+    elevation: 12,
+  },
   sheet: {
     flex: 1,
     backgroundColor: "white",
