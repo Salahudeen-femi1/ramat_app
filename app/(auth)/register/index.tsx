@@ -31,7 +31,10 @@ export default function Register() {
         data.message || `${<p className='text-xs'>Registration successful. Please verify your email.</p>}`
       );
       console.log("register response", data);
-      router.push("/(auth)/(login)");
+      router.push({
+        pathname: "/(auth)/verify_email",
+        params: { email: variables.email },
+      });
     },
     onError: (err: any) => {
       console.log("full err", err)
@@ -56,6 +59,8 @@ export default function Register() {
       last_name: Yup.string().required('Last name is required'),
       gender: Yup.string().required('Gender is required'),
       pin: Yup.string().required('Please provide your 4 digit pin')
+        .min(4, "PIN must be at least 4 digits")
+        .max(4, "PIN must be 4 digits")
     }),
     onSubmit: (values) => {
       mutation.mutate({ ...values, marketing });

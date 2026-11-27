@@ -13,7 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 const EmailVerification = () => {
 
-    const { email } = useLocalSearchParams<{ email: string }>()
+    const { email: emailParam } = useLocalSearchParams<{ email?: string | string[] }>()
+    const email = Array.isArray(emailParam) ? emailParam[0] : emailParam
     const inputRef = useRef<any>(null)
 
     const mutation = useMutation({
@@ -33,7 +34,8 @@ const EmailVerification = () => {
             otp: ""
         },
         validationSchema: Yup.object({
-            otp: Yup.string().required("Verification code is required").length(4, "Code must be 4 digits")
+            otp: Yup.string().required("Verification code is required")
+            .length(6, "Code must be 6 digits")
         }),
         onSubmit: (value) => {
             if (!email) {
@@ -60,22 +62,22 @@ const EmailVerification = () => {
                                     Verification Code
                                 </AppText>
                                 <AppText className="text-base text-black/70 leading-6">
-                                    Enter the 4-digit code sent to your email {email}.
+                                    Enter the 6-digit code sent to your email {email || "provided during registration"}.
                                 </AppText>
                             </View>
 
                             <View className="flex flex-col gap-6">
                                 <View className="flex flex-col gap-2">
-                                    <AppText className="text-sm font-semibold text-black">
+                                    {/* <AppText className="text-sm font-semibold text-black">
                                         Code
-                                    </AppText>
+                                    </AppText> */}
 
                                     {/* Visual PIN boxes */}
                                     <Pressable
                                         onPress={() => inputRef.current?.focus()}
                                         className="flex-row justify-between gap-4 w-full mt-2"
                                     >
-                                        {[0, 1, 2, 3].map((index) => (
+                                        {[0, 1, 2, 3, 4, 5].map((index) => (
                                             <View
                                                 key={index}
                                                 className={`w-[52px] h-[52px] border rounded-xl items-center justify-center bg-[#F9FAF7] ${formik.values.otp.length === index
@@ -95,10 +97,12 @@ const EmailVerification = () => {
                                         ref={inputRef}
                                         style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
                                         value={formik.values.otp}
-                                        onChangeText={formik.handleChange("otp")}
+                                        onChangeText={(value) => {
+                                            formik.setFieldValue("otp", value.replace(/\D/g, ""));
+                                        }}
                                         onBlur={formik.handleBlur("otp")}
                                         keyboardType="number-pad"
-                                        maxLength={4}
+                                        maxLength={6}
                                         autoFocus={true}
                                     />
 
@@ -115,7 +119,7 @@ const EmailVerification = () => {
                             <ActionButton
                                 name="Verify Code"
                                 action={() => formik.handleSubmit()}
-                                disabled={!email || mutation.isPending}
+                                disabled={!email || formik.values.otp.length !== 6 || mutation.isPending}
                                 loading={mutation.isPending}
                             />
                             <ActionButton
