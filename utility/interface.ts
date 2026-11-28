@@ -13,7 +13,7 @@ export interface cardType {
   description: string;
   price: number | string;
   image: ImageSourcePropType | string;
-  isAvailable?: boolean;
+  available?: boolean;
   extras?: Extra[];
 }
 

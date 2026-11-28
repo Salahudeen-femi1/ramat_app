@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 
 const TabIcon = ({ focused, icon, title }: any) => {
     return (
-        <View style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', marginTop: 20 }}>
+        <View style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', marginTop: 5, }}>
             <Ionicons
                 name={icon}
                 size={22}

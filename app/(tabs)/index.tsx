@@ -45,6 +45,7 @@ export default function Index() {
     refreshFoodItems } = useQuery<FoodProps[]>({
     queryKey: ["foods", activeTab],
     queryFn: () => getMenuService(activeTab),
+    refetchInterval: 30_000,
   });
 
   const filteredFoods = React.useMemo(() => {

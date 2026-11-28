@@ -35,6 +35,7 @@ export default function SearchBar({
             return getMenuService('All', { query: searchQuery });
         },
         enabled: searchQuery.trim().length > 0,
+        refetchInterval: searchType === 'food' ? 30_000 : false,
     });
 
     const filteredSearrch = searchResult.filter((item: any) => {
