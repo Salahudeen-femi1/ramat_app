@@ -95,6 +95,11 @@ export const verificationEmailService = async (data: { email: string; otp: strin
   return response.data;
 };
 
+export const availabilityService = async () => {
+  const response = await api.get("/menu");
+  return response.data;
+};
+
 /**
  * Logout the user (call backend to invalidate token)
  */

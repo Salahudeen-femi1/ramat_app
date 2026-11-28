@@ -13,6 +13,7 @@ export interface cardType {
   description: string;
   price: number | string;
   image: ImageSourcePropType | string;
+  isAvailable?: boolean;
   extras?: Extra[];
 }
 
@@ -53,6 +54,7 @@ export interface FoodProps {
   description: string;
   category: string;
   price: string | number;
+  isAvailable?: boolean;
   extras?: Extra[];
   image: ImageSourcePropType | string;
 }

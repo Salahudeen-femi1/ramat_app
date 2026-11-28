@@ -5,14 +5,28 @@ import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import Modal from '../modal/Modal'
+import { useQuery } from '@tanstack/react-query'
+import { availabilityService } from '@/services/authServices'
 
-export default function FoodCard({ id, name, title, description, price, image, extras = [] }: cardType) {
+export default function FoodCard({ id, name, title, description, price, image, isAvailable: itemIsAvailable, extras = [] }: cardType) {
 
     const [openModal, setOpenModal] = React.useState(false)
     const [showExtras, setShowExtras] = React.useState(false)
     const [extrasCount, setExtrasCount] = React.useState<Record<string, number>>({})
     const [quantity] = React.useState(1)
     const { addToCart } = useCart()
+
+    const { data: foodAvailability } = useQuery({
+        queryKey: ["availability update"],
+        queryFn: availabilityService,
+        refetchOnWindowFocus: true,
+        staleTime: 1000 * 30,
+      })
+
+    const latestMenuItem = foodAvailability?.items?.find(
+        (item: { id?: string; _id?: string }) => String(item.id ?? item._id) === id
+    )
+    const isAvailable = latestMenuItem?.isAvailable ?? itemIsAvailable ?? true
 
     const basePrice = Number(String(price).replace(/,/g, '')) || 0
     const extrasTotal = Object.entries(extrasCount).reduce((sum, [extraId, cnt]) => {
@@ -46,6 +60,8 @@ export default function FoodCard({ id, name, title, description, price, image, e
     }
 
     const handleAddtoCart = async () => {
+        if (!isAvailable) return
+
         const selectedExtras = Object.entries(extrasCount).flatMap(([extraId, count]) => {
             const extra = extras.find((item) => item.id === extraId)
             if (!extra || count <= 0) return []
@@ -85,18 +101,28 @@ export default function FoodCard({ id, name, title, description, price, image, e
 
                 <View>
 
-                    <Image
-                        source={getImageSource(image)}
-                        resizeMode="cover"
-                        className="w-[100px] h-[90px] rounded-t-md"
-                    />
+                    <View className="relative">
+                        <Image
+                            source={getImageSource(image)}
+                            resizeMode="cover"
+                            className={`w-[100px] h-[90px] rounded-t-md ${isAvailable ? '' : 'opacity-50'}`}
+                        />
+                        {!isAvailable && (
+                            <View className="absolute inset-0 items-center justify-center">
+                                <Text className="rounded bg-black/70 px-2 py-1 text-xs font-semibold text-white">
+                                    Sold out
+                                </Text>
+                            </View>
+                        )}
+                    </View>
                     <TouchableOpacity
                         onPress={() => setOpenModal(true)}
-                        className="bg-[#ebf5ff] h-12 px-3 flex-row items-center justify-center rounded-md"
+                        disabled={!isAvailable}
+                        className={`h-12 px-3 flex-row items-center justify-center rounded-md ${isAvailable ? 'bg-[#ebf5ff]' : 'bg-gray-200'}`}
                         activeOpacity={0.8}
                     >
-                        <Ionicons name="add" size={20} color="black" />
-                        <Text className="ml-1">Add</Text>
+                        {isAvailable && <Ionicons name="add" size={20} color="black" />}
+                        <Text className="ml-1">{isAvailable ? 'Add' : 'Sold out'}</Text>
                     </TouchableOpacity>
 
                 </View>
@@ -201,10 +227,11 @@ export default function FoodCard({ id, name, title, description, price, image, e
 
                             <TouchableOpacity
                                 onPress={handleAddtoCart}
+                                disabled={!isAvailable}
                                 activeOpacity={0.8}
-                                className="border border-primary rounded-md h-[50px] flex-row items-center justify-between p-4 mb-2 bg-primary"
+                                className={`h-[50px] flex-row items-center justify-between rounded-md border p-4 mb-2 ${isAvailable ? 'border-primary bg-primary' : 'border-gray-400 bg-gray-400'}`}
                             >
-                                <Text className='text-white font-semibold text-lg'>Add to cart</Text>
+                                <Text className='text-white font-semibold text-lg'>{isAvailable ? 'Add to cart' : 'Sold out'}</Text>
                                 <Text className='text-white font-semibold text-lg'>₦{formattedTotal}</Text>
                             </TouchableOpacity>
                         </View>
