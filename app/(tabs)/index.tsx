@@ -15,7 +15,6 @@ import SearchBar from "../Component/search/SearchBar";
 import { image } from "../constants/image";
 import { usePadding } from "@/context/PaddingProvider";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
 const promoImages = [
   {
     id: "1",
@@ -40,13 +39,12 @@ export default function Index() {
   const { cartCount } = useCart()
   const padding = usePadding();
 
-
-  const { data: foods = [], isLoading, isError, refetch: 
+  const { data: foods = [], isLoading, isError, refetch:
     refreshFoodItems } = useQuery<FoodProps[]>({
-    queryKey: ["foods", activeTab],
-    queryFn: () => getMenuService(activeTab),
-    refetchInterval: 30_000,
-  });
+      queryKey: ["foods", activeTab],
+      queryFn: () => getMenuService(activeTab),
+      refetchInterval: 30_000,
+    });
 
   const filteredFoods = React.useMemo(() => {
     if (activeTab === 'All') {
@@ -108,7 +106,7 @@ export default function Index() {
             </Pressable>
 
             <Pressable onPress={() => setSearchModal(true)} className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
-            <Ionicons name="scan" size={26} color="#2D5A27" />
+              <Ionicons name="scan" size={26} color="#2D5A27" />
             </Pressable>
 
             <TouchableOpacity

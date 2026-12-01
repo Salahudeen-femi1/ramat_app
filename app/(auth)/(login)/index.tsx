@@ -2,6 +2,7 @@ import { useAuth } from '@/context/AuthContext'
 import { usePadding } from '@/context/PaddingProvider'
 import { showErrorToast, showSuccessToast } from '@/helper/toast'
 import { loginService } from '@/services/authServices'
+import { registerForPushNotifications } from '@/utility/registerPushNotification'
 import { Ionicons } from "@expo/vector-icons"
 import { useMutation } from '@tanstack/react-query'
 import { router } from 'expo-router'
@@ -53,6 +54,10 @@ export default function Login() {
           response.token,
           response.user.role
         );
+        
+        // Register device for push notifications
+        await registerForPushNotifications(response.token);
+
         showSuccessToast("Login successfully");
         router.replace("/(tabs)");
       } else {
@@ -192,7 +197,7 @@ export default function Login() {
                   formik.handleBlur('email')(event);
                   // setFocused(null);
                 }}
-                // onFocus={() => setFocused('email')}
+              // onFocus={() => setFocused('email')}
               />
             </View>
 
@@ -236,7 +241,7 @@ export default function Login() {
           </View>
 
           <Pressable accessibilityRole="button" onPress={() => router.push('/(auth)/(forgetPassword)')} style={styles.forgot}>
-            <Text 
+            <Text
               className='font-poppinsMedium'
               style={styles.forgotText}>Forgot password?</Text>
           </Pressable>
@@ -271,9 +276,9 @@ export default function Login() {
           <View style={styles.footer}>
             <Text style={styles.footerText}>New to Ramat Pickup?</Text>
             <Pressable accessibilityRole="button" onPress={() => router.push("/(auth)/register")} style={styles.createHit}>
-              <Text 
-              className='font-poppinsMedium'
-              style={styles.createText}
+              <Text
+                className='font-poppinsMedium'
+                style={styles.createText}
               >Create account</Text>
             </Pressable>
           </View>

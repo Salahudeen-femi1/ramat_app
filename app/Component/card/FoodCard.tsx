@@ -84,6 +84,7 @@ export default function FoodCard({ id, name, title, description, price, image, a
                     <Text className="text-primary text-xl mt-2 font-poppinsBold">
                         ₦{price}
                     </Text>
+                    <Text className={`mt-5 ${isAvailable ? "" : "text-red-500"}`}>{isAvailable ? '' : 'Sold out'}</Text>
                 </View>
 
                 <View>

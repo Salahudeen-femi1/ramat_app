@@ -20,11 +20,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useRef } from "react";
-import { ActivityIndicator, Animated, Easing, Pressable, StatusBar, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, Platform, Pressable, StatusBar, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 import './globals.css';
 import { image } from "./constants/image";
 import { Image } from "react-native";
+import '@/utility/notificationHandler';
+import { setupNotificationNavigation } from "@/utility/notificationNavigation";
+import * as Notifications from 'expo-notifications';
+import { registerForPushNotifications } from "@/utility/registerPushNotification";
 
 const queryClient = new QueryClient();
 
@@ -66,6 +70,18 @@ function RootLayoutContent() {
     poppinsExtraBold: Poppins_800ExtraBold,
     poppinsBlack: Poppins_900Black,
   });
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    const subscription = setupNotificationNavigation();
+
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    registerForPushNotifications();
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || error) {
@@ -194,6 +210,15 @@ function SessionLoadingScreen() {
     </View>
   );
 }
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+  }),
+});
 
 export default function RootLayout() {
   return (
