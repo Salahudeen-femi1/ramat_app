@@ -32,8 +32,20 @@ import { registerForPushNotifications } from "@/utility/registerPushNotification
 
 const queryClient = new QueryClient();
 
+function PushNotificationRegistration() {
+  const { token, isLoggedIn, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && isLoggedIn && token) {
+      registerForPushNotifications(token);
+    }
+  }, [token, isLoggedIn, isLoading]);
+
+  return null;
+}
+
 function RootLayoutContent() {
-  const { isLoggedIn, isLoading, signOut, onboardingStatus } = useAuth();
+  const { isLoggedIn, isLoading, signOut, onboardingStatus, token } = useAuth();
 
   // Setup axios interceptors with logout callback
   useEffect(() => {
@@ -80,10 +92,6 @@ function RootLayoutContent() {
   }, []);
 
   useEffect(() => {
-    registerForPushNotifications();
-  }, []);
-
-  useEffect(() => {
     if (fontsLoaded || error) {
       SplashScreen.hideAsync();
     }
@@ -95,68 +103,68 @@ function RootLayoutContent() {
 
   if (isLoading) return <SessionLoadingScreen />;
 
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen
-        name="(tabs)"
-        options={{ headerShown: false }}
-      />
+return (
+  <Stack screenOptions={{ headerShown: false }}>
+    <Stack.Screen
+      name="(tabs)"
+      options={{ headerShown: false }}
+    />
 
-      <Stack.Screen
-        name="(auth)"
-        options={{ headerShown: false }}
-      />
+    <Stack.Screen
+      name="(auth)"
+      options={{ headerShown: false }}
+    />
 
-      <Stack.Screen
-        name="(onboarding)"
-        options={{ headerShown: false }}
-      />
+    <Stack.Screen
+      name="(onboarding)"
+      options={{ headerShown: false }}
+    />
 
-      <Stack.Screen
-        name="(screen)/(cart)"
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="pages/Checkout"
-        options={{
-          headerShown: true,
-          title: 'Checkout',
+    <Stack.Screen
+      name="(screen)/(cart)"
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name="pages/Checkout"
+      options={{
+        headerShown: true,
+        title: 'Checkout',
 
-          // Normal React Native styles
-          headerStyle: {
-            backgroundColor: '#fff',
-          },
+        // Normal React Native styles
+        headerStyle: {
+          backgroundColor: '#fff',
+        },
 
-          headerTitleStyle: {
-            fontSize: 20,
-            fontWeight: '300',
-            color: '#000',
-          },
+        headerTitleStyle: {
+          fontSize: 20,
+          fontWeight: '300',
+          color: '#000',
+        },
 
-          headerShadowVisible: false,
+        headerShadowVisible: false,
 
-          headerTitleAlign: 'center',
+        headerTitleAlign: 'center',
 
-          // Tailwind works here
-          headerLeft: () => (
-            <Pressable
-              onPress={() => router.back()}
-              className="ml-2 p-2 rounded-full bg-gray-100 active:opacity-70"
-            >
-              <Feather
-                name="chevron-left"
-                size={24}
-                color="black"
-              />
-            </Pressable>
-          ),
-        }}
-      />
+        // Tailwind works here
+        headerLeft: () => (
+          <Pressable
+            onPress={() => router.back()}
+            className="ml-2 p-2 rounded-full bg-gray-100 active:opacity-70"
+          >
+            <Feather
+              name="chevron-left"
+              size={24}
+              color="black"
+            />
+          </Pressable>
+        ),
+      }}
+    />
 
-    </Stack>
-  );
+  </Stack>
+);
 }
 
 function SessionLoadingScreen() {
@@ -224,6 +232,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <PushNotificationRegistration />
         <PaddingProvider>
           <CartProvider>
             <StatusBar

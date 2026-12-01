@@ -6,11 +6,30 @@ import {
   Text,
   View,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { WebView } from "react-native-webview";
 import { useOrder, usePayment } from "@/services/hook";
 import { useCart } from "@/context/CartContext";
-import api from "@/helper/axios";
+import api, { getErrorMessage } from "@/helper/axios";
+
+function hasPaidStatus(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some(hasPaidStatus);
+
+  return Object.entries(value).some(([key, nestedValue]) => {
+    if (
+      (key === "paymentStatus" ||
+        key === "payment_status" ||
+        key === "status") &&
+      typeof nestedValue === "string" &&
+      nestedValue.trim().toUpperCase() === "PAID"
+    ) {
+      return true;
+    }
+
+    return typeof nestedValue === "object" && hasPaidStatus(nestedValue);
+  });
+}
 
 export default function PaymentMethod() {
   const { pickupTime: routePickupTime } =
@@ -18,7 +37,7 @@ export default function PaymentMethod() {
 
   const orderMutation = useOrder();
   const paymentMutation = usePayment();
-  const { cartItems } = useCart();
+  const { cartItems, clearCart } = useCart();
 
   const [checkoutHtml, setCheckoutHtml] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
@@ -117,7 +136,8 @@ export default function PaymentMethod() {
       onComplete: function (result) {
         send({
           type: "complete",
-          reference: ${JSON.stringify(reference)}
+          reference: ${JSON.stringify(reference)},
+          orderId: ${JSON.stringify(order.orderId)}
         });
       },
 
@@ -157,26 +177,31 @@ export default function PaymentMethod() {
             `/payment/verify/${encodeURIComponent(event.reference)}`
           );
 
-          const result = response.data;
-          const verified =
-            result?.paymentStatus === "PAID" ||
-            result?.status === "PAID" ||
-            result?.data?.paymentStatus === "PAID";
+          const verified = hasPaidStatus(response.data);
 
           setCheckoutHtml("");
 
           if (verified) {
-            Alert.alert("Payment successful", "Your payment has been confirmed.");
+            if (!event.orderId) {
+              throw new Error("The confirmed payment did not include an order ID.");
+            }
+
+            await clearCart();
+            router.replace({
+              pathname: "/(tabs)/Order",
+              params: { order_id: String(event.orderId) },
+            });
           } else {
             Alert.alert(
               "Payment pending",
               "We could not confirm your payment yet. Please check your order status before trying again."
             );
           }
-        } catch {
+        } catch (error) {
+          console.error("Payment verification or navigation failed:", error);
           Alert.alert(
             "Verification pending",
-            "We could not verify your payment. Check your order status before attempting another payment."
+            `${getErrorMessage(error, "Payment verification failed.")} Check your order status before attempting another payment.`
           );
         } finally {
           setIsVerifying(false);
@@ -232,7 +257,7 @@ export default function PaymentMethod() {
         </View>
 
         <View className="flex-1">
-          <Text className="font-medium text-gray-900">Monnify</Text>
+          <Text className="font-medium text-gray-900">MonniePoint</Text>
           <Text className="mt-1 text-xs text-gray-500">
             Pay securely with Monnify
           </Text>
