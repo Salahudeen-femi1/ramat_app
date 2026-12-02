@@ -31,6 +31,7 @@ export const getOrderService = async (status: StatusType, order_id: string) => {
       : "/orders";
 
   const response = await api.get(endpoint);
+  console.log("created order:", order_id, "status:", status, "response:", response.data);
 
   return response.data.orders ?? [];
 };
