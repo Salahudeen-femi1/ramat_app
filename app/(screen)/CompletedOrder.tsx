@@ -2,6 +2,8 @@ import React from 'react'
 import { ActivityIndicator, FlatList, Text, View } from 'react-native'
 import EmptyStateCard from '../Component/card/EmptyStateCard'
 import { CompletedorderProps } from '@/utility/interface'
+import { completedOrderService } from '@/services/authServices'
+import { useQuery } from '@tanstack/react-query'
 
 interface completeOrderProps {
   orders: CompletedorderProps[]
@@ -9,7 +11,12 @@ interface completeOrderProps {
   isError: boolean;
 }
 
-const CompletedOrder = ({ orders, isLoading, isError }: completeOrderProps) => {
+const CompletedOrder = () => {
+
+  const { data: orders = [], isLoading, isError } = useQuery<CompletedorderProps[]>({
+    queryKey: ['orders', 'completed'],
+    queryFn: () => completedOrderService(),
+  })
 
   if (isError) {
     return (

@@ -24,7 +24,7 @@ export default function EmptyStateCard({
       </Text>
 
       {description && (
-        <Text className="text-center text-gray-500 mt-2 font-poppinsLight">
+        <Text className="text-center text-gray-500 mt-0.5 font-poppinsRegular">
           {description}
         </Text>
       )}

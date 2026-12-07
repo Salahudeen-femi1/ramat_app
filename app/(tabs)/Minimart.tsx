@@ -13,6 +13,7 @@ import EmptyStateCard from '../Component/card/EmptyStateCard'
 import SearchBar from '../Component/search/SearchBar'
 
 import MartCard from '../Component/card/MartCard'
+import { useCart } from '@/context/CartContext'
 
 const promoImages = [
   {
@@ -34,6 +35,8 @@ const Minimart = () => {
   const [activeTab, setActiveTab] = React.useState('All')
   const [searchModal, setSearchModal] = React.useState(false)
   const [martSearch, setMartSearch] = React.useState('')
+
+  const { cartCount } = useCart()
 
   const { data: martItems = [], isLoading, isError, refetch: refreshMartItems } = useQuery<martItem[]>({
     queryKey: ["item", martSearch],
@@ -90,17 +93,23 @@ const Minimart = () => {
             <Ionicons name="search" size={24} color="#2D5A27" />
           </Pressable>
 
-          <Pressable
-            className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
+          <Pressable onPress={() => router.push('/(screen)/(qr-code)')} className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
             <Ionicons name="scan" size={26} color="#2D5A27" />
           </Pressable>
 
           <TouchableOpacity
             onPress={() => router.push('/(screen)/(cart)')}
             activeOpacity={0.8}
-            className="w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center"
+            className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center"
           >
-            <Ionicons name="cart" size={26} color="#2D5A27" />
+            <View className="relative">
+              <Ionicons name="cart" size={26} color="#2D5A27" />
+              {cartCount > 0 && (
+                <View className="absolute -top-2 -right-2 min-w-5 h-5 rounded-full bg-red-500 items-center justify-center px-1">
+                  <Text className="text-[10px] text-white font-bold">{cartCount}</Text>
+                </View>
+              )}
+            </View>
           </TouchableOpacity>
         </View>
       </View>
@@ -149,6 +158,22 @@ const Minimart = () => {
         }
         contentContainerStyle={{ paddingBottom: 24 }}
       />
+
+      {cartCount > 0 && (
+        <TouchableOpacity
+          onPress={() => router.push('/(screen)/(cart)')}
+          activeOpacity={0.85}
+          className="absolute bottom-4 left-4 right-2 rounded-t-2xl bg-primary px-4 py-3 flex-row items-center justify-between"
+        >
+          <View>
+            <Text className="text-white font-semibold">Proceed to order</Text>
+            <Text className="text-white/90 text-sm">
+              {cartCount} {cartCount === 1 ? 'item' : 'items'}
+            </Text>
+          </View>
+          <Text className="text-white font-semibold">View cart</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Search modal component (controlled via props) */}
       <SearchBar

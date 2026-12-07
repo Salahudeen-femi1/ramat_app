@@ -22,19 +22,32 @@ export const getUserService = async (): Promise<{ user: UserProps; token?: strin
 
 // fetch user order
 
-type StatusType = "ongoing" | "completed"
+// type StatusType = "ongoing" | "completed"
 
-export const getOrderService = async (status: StatusType, order_id: string) => {
-  const endpoint =
-    status === "ongoing"
-      ? `/orders/${order_id}/tracking`
-      : "/orders";
+// export const getOrderService = async (status: StatusType, order_id: string) => {
+//   const endpoint =
+//     status === "ongoing"
+//       ? `/orders/${order_id}/tracking`
+//       : "/orders";
 
-  const response = await api.get(endpoint);
-  console.log("created order:", order_id, "status:", status, "response:", response.data);
+//   const response = await api.get(endpoint);
+//   console.log("created order:", order_id, "status:", status, "response:", response.data);
 
+//   return response.data.orders ?? [];
+// };
+
+export const onGoingOrderService = async (orderId: string) => {
+  const response = await api.get(
+    `/orders/${encodeURIComponent(orderId)}/tracking`
+  );
   return response.data.orders ?? [];
-};
+}
+
+export const completedOrderService = async () => {
+  const response = await api.get("/orders");
+  console.log("completed order response:", response.data);
+  return response.data.orders ?? [];
+}
 
 // fetch mini market data
 

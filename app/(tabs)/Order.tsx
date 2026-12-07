@@ -3,8 +3,6 @@ import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CompletedOrder from "../(screen)/CompletedOrder";
 import OngoingOrder from "../(screen)/OngoingOrder";
-import { useQuery } from "@tanstack/react-query";
-import { getOrderService } from "@/services/authServices";
 import { useLocalSearchParams } from "expo-router";
 
 type StatusType = "ongoing" | "completed";
@@ -19,14 +17,6 @@ export default function TaskTabs() {
     { label: "Ongoing Order", value: "ongoing" },
     { label: "Completed Order", value: "completed" },
   ];
-
-  const { data: orders = [], isLoading, isError } = useQuery({
-    queryKey: ['orders', status, order_id],
-    queryFn: () => getOrderService(
-      status, order_id
-    ),
-    enabled: status === "completed" || Boolean(order_id),
-  })
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -57,16 +47,8 @@ export default function TaskTabs() {
 
       {/* Content */}
       <View className="flex-1">
-        {status === "ongoing" && <OngoingOrder
-          orders={orders}
-          isLoading={isLoading}
-          isError={isError}
-        />}
-        {status === "completed" && <CompletedOrder
-          orders={orders}
-          isLoading={isLoading}
-          isError={isError}
-        />}
+        {status === "ongoing" && <OngoingOrder orderId={order_id} />}
+        {status === "completed" && <CompletedOrder />}
       </View>
 
     </SafeAreaView>
