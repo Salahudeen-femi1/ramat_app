@@ -1,17 +1,50 @@
-import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+
+import React, { useEffect, useState } from "react";
+import {
+  Image,
+  Modal,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+
 import CompletedOrder from "../(screen)/CompletedOrder";
 import OngoingOrder from "../(screen)/OngoingOrder";
-import { useLocalSearchParams } from "expo-router";
 
 type StatusType = "ongoing" | "completed";
 
 export default function TaskTabs() {
-  const { order_id: routeOrderId } = useLocalSearchParams<{ order_id?: string }>();
-  const order_id = typeof routeOrderId === "string" ? routeOrderId : "";
+  const {
+    order_id: routeOrderId,
+    qrCode: routeQrCode,
+    pickupCode: routePickupCode,
+  } = useLocalSearchParams<{
+    order_id?: string;
+    qrCode?: string;
+    pickupCode?: string;
+  }>();
+
+  const order_id =
+    typeof routeOrderId === "string" ? routeOrderId : "";
+
+  const qrCode =
+    typeof routeQrCode === "string" ? routeQrCode : "";
+
+  const pickupCode =
+    typeof routePickupCode === "string" ? routePickupCode : "";
 
   const [status, setStatus] = useState<StatusType>("ongoing");
+  const [showQrModal, setShowQrModal] = useState(false);
+
+  // Automatically show QR modal after successful payment
+  useEffect(() => {
+    if (qrCode) {
+      setShowQrModal(true);
+    }
+  }, [qrCode]);
 
   const tabs: { label: string; value: StatusType }[] = [
     { label: "Ongoing Order", value: "ongoing" },
@@ -22,8 +55,10 @@ export default function TaskTabs() {
     <SafeAreaView className="flex-1 bg-white">
 
       {/* Tabs */}
-      <View style={{marginTop: 20, marginLeft: 20}}
-      className=" mx-4 my-4 py-2 bg-gray-100 rounded-full flex-row items-center justify-center gap-3">
+      <View
+        style={{ marginTop: 20, marginLeft: 20 }}
+        className="mx-4 my-4 py-2 bg-gray-100 rounded-full flex-row items-center justify-center gap-3"
+      >
         {tabs.map((tab, index) => {
           const active = status === tab.value;
 
@@ -35,7 +70,7 @@ export default function TaskTabs() {
                 }`}
             >
               <Text
-                className={` font-poppinsMedium text-lg text-center ${active ? "text-white" : "text-black"
+                className={`font-poppinsMedium text-lg text-center ${active ? "text-white" : "text-black"
                   }`}
               >
                 {tab.label}
@@ -47,9 +82,80 @@ export default function TaskTabs() {
 
       {/* Content */}
       <View className="flex-1">
-        {status === "ongoing" && <OngoingOrder orderId={order_id} />}
+        {status === "ongoing" && (
+          <OngoingOrder orderId={order_id} />
+        )}
+
         {status === "completed" && <CompletedOrder />}
       </View>
+
+      {/* Payment Success QR Modal */}
+      <Modal
+        visible={showQrModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowQrModal(false)}
+      >
+        <View className="flex-1 bg-black/50 items-center justify-center px-6">
+
+          <View className="w-full rounded-3xl bg-white p-6 items-center">
+
+            {/* Success Icon */}
+            <View className="h-16 w-16 rounded-full bg-green-100 items-center justify-center mb-4">
+              <Ionicons
+                name="checkmark-circle"
+                size={42}
+                color="#2D5A27"
+              />
+            </View>
+
+            <Text className="text-xl font-poppinsSemiBold text-gray-900">
+              Payment Successful!
+            </Text>
+
+            <Text className="text-sm text-gray-500 text-center mt-2">
+              Your order has been confirmed. Show this QR code when
+              picking up your order.
+            </Text>
+
+            {/* QR Code */}
+            <View className="mt-6 p-4 bg-white border border-gray-200 rounded-2xl">
+              {qrCode ? (
+                <Image
+                  source={{ uri: qrCode }}
+                  style={{ width: 200, height: 200 }}
+                  resizeMode="contain"
+                  accessibilityLabel="Order pickup QR code"
+                />
+              ) : null}
+            </View>
+
+            {/* Pickup Code */}
+            {pickupCode ? (
+              <View className="mt-5 items-center">
+                <Text className="text-xs text-gray-500 font-poppinsMedium">
+                  YOUR PICKUP CODE
+                </Text>
+
+                <Text className="text-2xl font-poppinsSemiBold text-primary mt-1">
+                  {pickupCode}
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Close Modal */}
+            <Pressable
+              onPress={() => setShowQrModal(false)}
+              className="w-full mt-7 h-14 bg-primary rounded-xl items-center justify-center"
+            >
+              <Text className="text-white font-poppinsMedium text-base">
+                View My Order
+              </Text>
+            </Pressable>
+
+          </View>
+        </View>
+      </Modal>
 
     </SafeAreaView>
   );

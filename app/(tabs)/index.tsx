@@ -105,7 +105,7 @@ export default function Index() {
               <Ionicons name="search" size={24} color="#2D5A27" />
             </Pressable>
 
-            <Pressable onPress={() => setSearchModal(true)} className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
+            <Pressable onPress={() => router.push('/(screen)/(qr-code)')} className="mr-1 w-19 h-19 p-2 rounded-full bg-gray-100 items-center justify-center">
               <Ionicons name="scan" size={26} color="#2D5A27" />
             </Pressable>
 
@@ -122,7 +122,7 @@ export default function Index() {
                   </View>
                 )}
               </View>
-              
+
             </TouchableOpacity>
           </View>
 
@@ -169,7 +169,9 @@ export default function Index() {
         )}
         refreshControl={
           <RefreshControl
-            onRefresh={refreshFoodItems}
+            onRefresh={async () => {
+              await refreshFoodItems();
+            }}
             refreshing={isLoading}
           />
         }

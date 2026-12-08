@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -7,43 +8,27 @@ import {
   View,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { WebView } from "react-native-webview";
-import { useOrder, usePayment } from "@/services/hook";
+import * as WebBrowser from "expo-web-browser";
+import * as Linking from "expo-linking";
+
+import { useOrder } from "@/services/hook";
 import { useCart } from "@/context/CartContext";
 import api, { getErrorMessage } from "@/helper/axios";
-
-function hasPaidStatus(value: unknown): boolean {
-  if (!value || typeof value !== "object") return false;
-  if (Array.isArray(value)) return value.some(hasPaidStatus);
-
-  return Object.entries(value).some(([key, nestedValue]) => {
-    if (
-      (key === "paymentStatus" ||
-        key === "payment_status" ||
-        key === "status") &&
-      typeof nestedValue === "string" &&
-      nestedValue.trim().toUpperCase() === "PAID"
-    ) {
-      return true;
-    }
-
-    return typeof nestedValue === "object" && hasPaidStatus(nestedValue);
-  });
-}
 
 export default function PaymentMethod() {
   const { pickupTime: routePickupTime } =
     useLocalSearchParams<{ pickupTime?: string }>();
 
   const orderMutation = useOrder();
-  const paymentMutation = usePayment();
   const { cartItems, clearCart } = useCart();
 
-  const [checkoutHtml, setCheckoutHtml] = useState("");
+  const [isInitializing, setIsInitializing] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
 
+  // Calculate total amount
   const totalAmount = cartItems.reduce((total, item) => {
     const price = Number(String(item.price).replace(/,/g, "")) || 0;
+
     const extras = item.extras.reduce(
       (sum, extra) =>
         sum + (Number(String(extra.price).replace(/,/g, "")) || 0),
@@ -53,15 +38,89 @@ export default function PaymentMethod() {
     return total + (price + extras) * item.quantity;
   }, 0);
 
+  // Verify payment with Ramat backend
+
+
+
+  const verifyBachsPayment = async (
+    reference: string,
+    orderId: string
+  ) => {
+    try {
+      setIsVerifying(true);
+
+      // Step 1: Verify payment
+      const response = await api.get(
+        `/payments/verify/${encodeURIComponent(reference)}`
+      );
+
+      const { payment } = response.data;
+
+      if (payment?.status !== "success") {
+        Alert.alert(
+          "Payment pending",
+          "Your payment has not been confirmed yet. Please check your order status."
+        );
+        return;
+      }
+
+      // Step 2: Fetch the order QR code
+      const qrResponse = await api.get(
+        `/orders/${encodeURIComponent(orderId)}/qrcode`
+      );
+
+      const qrCode = qrResponse.data.qrCode;
+
+      if (!qrCode) {
+        throw new Error("QR code was not returned by the server.");
+      }
+
+      // Step 3: Clear cart after successful payment and QR retrieval
+      await clearCart();
+
+      // Step 4: Navigate to Order screen
+     router.replace({
+  pathname: "/(tabs)/Order",
+  params: {
+    order_id: String(orderId),
+    qrCode: String(qrResponse.data.qrCode),
+    pickupCode: String(qrResponse.data.pickupCode ?? ""),
+  },
+});
+
+    } catch (error) {
+      console.error("Payment verification or QR fetching error:", error);
+
+      Alert.alert(
+        "Order confirmation",
+        getErrorMessage(
+          error,
+          "We couldn't retrieve your order QR code. Please check your order status."
+        )
+      );
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+
+  // Create order and initialize Bachs checkout
   const initializePayment = async () => {
     try {
+      setIsInitializing(true);
+
       const pickupTime =
         typeof routePickupTime === "string"
           ? routePickupTime.trim()
           : "";
 
-      if (!pickupTime) throw new Error("Pickup time is missing.");
-      if (!cartItems.length) throw new Error("Your cart is empty.");
+      if (!pickupTime) {
+        throw new Error("Pickup time is missing.");
+      }
+
+      if (!cartItems.length) {
+        throw new Error("Your cart is empty.");
+      }
 
       const items = cartItems.map((item) => {
         if (!item.id) {
@@ -80,170 +139,59 @@ export default function PaymentMethod() {
         };
       });
 
+      // 1. Create order
       const order = await orderMutation.mutateAsync({
         pickupTime,
         items,
       });
 
       if (!order.orderId) {
-        throw new Error("The order response did not include an order ID.");
-      }
-
-      const payment = await paymentMutation.mutateAsync({
-        orderId: order.orderId,
-        amount: String(totalAmount),
-      });
-
-      const checkout = payment.inlineCheckout;
-      const reference = payment.reference;
-
-      if (!checkout || !reference) {
         throw new Error(
-          "Payment response is missing inlineCheckout or reference. Check your backend response."
+          "The order response did not include an order ID."
         );
       }
 
-      // Embed the public checkout configuration in the WebView.
-      // Never put your Monnify secret key in this HTML.
-      const html = `<!DOCTYPE html>
-<html>
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="https://sdk.monnify.com/plugin/monnify.js"></script>
-</head>
-<body>
-<script>
-  function send(data) {
-    window.ReactNativeWebView.postMessage(JSON.stringify(data));
-  }
+      // 2. Generate success and cancel deep links
+      const successUrl = Linking.createURL("payment/success");
+      const cancelUrl = Linking.createURL("payment/cancel");
 
-  window.onload = function () {
-    if (!window.MonnifySDK) {
-      send({ type: "error", message: "Unable to load Monnify checkout." });
-      return;
-    }
+      // 3. Initialize Bachs checkout
+      const response = await api.post("/payments/initialize", {
+        orderId: order.orderId,
+        successUrl,
+        cancelUrl,
+      });
 
-    MonnifySDK.initialize({
-      amount: ${Number(checkout.amount)},
-      currency: ${JSON.stringify(checkout.currency)},
-      reference: ${JSON.stringify(reference)},
-      customerFullName: ${JSON.stringify(checkout.customerName)},
-      customerEmail: ${JSON.stringify(checkout.customerEmail)},
-      apiKey: ${JSON.stringify(checkout.apiKey)},
-      contractCode: ${JSON.stringify(checkout.contractCode)},
-      paymentDescription: ${JSON.stringify(checkout.paymentDescription)},
+      const { checkoutUrl, reference } = response.data;
 
-      onComplete: function (result) {
-        send({
-          type: "complete",
-          reference: ${JSON.stringify(reference)},
-          orderId: ${JSON.stringify(order.orderId)}
-        });
-      },
-
-      onClose: function () {
-        send({ type: "close" });
+      if (!checkoutUrl || !reference) {
+        throw new Error(
+          "Bachs checkout URL or reference is missing."
+        );
       }
-    });
-  };
-</script>
-</body>
-</html>`;
 
-      setCheckoutHtml(html);
+      // 4. Open Bachs hosted checkout
+      await WebBrowser.openAuthSessionAsync(
+        checkoutUrl,
+        successUrl
+      );
+
+      // 5. Verify payment after returning from checkout
+      await verifyBachsPayment(reference, order.orderId);
     } catch (error) {
+      console.error("Bachs initialization error:", error);
+
       Alert.alert(
         "Payment initialization failed",
-        error instanceof Error ? error.message : "Please try again."
+        getErrorMessage(error, "Please try again.")
       );
+    } finally {
+      setIsInitializing(false);
     }
   };
-
-  const handleWebViewMessage = async (message: string) => {
-    try {
-      const event = JSON.parse(message);
-
-      if (event.type === "close") {
-        setCheckoutHtml("");
-      } else if (event.type === "error") {
-        setCheckoutHtml("");
-        Alert.alert("Checkout error", event.message);
-      } else if (event.type === "complete") {
-        setIsVerifying(true);
-
-        try {
-          // Backend must verify the transaction directly with Monnify.
-          const response = await api.get(
-            `/payment/verify/${encodeURIComponent(event.reference)}`
-          );
-
-          const verified = hasPaidStatus(response.data);
-
-          setCheckoutHtml("");
-
-          if (verified) {
-            if (!event.orderId) {
-              throw new Error("The confirmed payment did not include an order ID.");
-            }
-
-            await clearCart();
-            router.replace({
-              pathname: "/(tabs)/Order",
-              params: { order_id: String(event.orderId) },
-            });
-          } else {
-            Alert.alert(
-              "Payment pending",
-              "We could not confirm your payment yet. Please check your order status before trying again."
-            );
-          }
-        } catch (error) {
-          console.error("Payment verification or navigation failed:", error);
-          Alert.alert(
-            "Verification pending",
-            `${getErrorMessage(error, "Payment verification failed.")} Check your order status before attempting another payment.`
-          );
-        } finally {
-          setIsVerifying(false);
-        }
-      }
-    } catch {
-      Alert.alert("Error", "Unable to process the checkout response.");
-    }
-  };
-
-  if (checkoutHtml) {
-    return (
-      <View className="flex-1 bg-white">
-        {isVerifying && (
-          <View className="absolute z-10 inset-0 items-center justify-center bg-white/80">
-            <ActivityIndicator size="large" />
-            <Text className="mt-3 text-gray-700">
-              Verifying payment...
-            </Text>
-          </View>
-        )}
-
-        <WebView
-          originWhitelist={["*"]}
-          source={{ html: checkoutHtml }}
-          javaScriptEnabled
-          onMessage={(event) =>
-            handleWebViewMessage(event.nativeEvent.data)
-          }
-          onError={() => {
-            setCheckoutHtml("");
-            Alert.alert("Error", "Unable to load payment checkout.");
-          }}
-        />
-      </View>
-    );
-  }
 
   const isLoading =
-    orderMutation.isPending ||
-    paymentMutation.isPending ||
-    isVerifying;
+    orderMutation.isPending || isInitializing || isVerifying;
 
   return (
     <View className="mt-6 p-5">
@@ -252,28 +200,49 @@ export default function PaymentMethod() {
       </Text>
 
       <View className="flex-row items-center rounded-xl border border-primary bg-primary/5 px-4 py-4">
-        <View className="mr-3 h-10 w-10 items-center justify-center rounded-lg bg-blue-700">
-          <Text className="text-xs font-bold text-white">MP</Text>
+        <View className="mr-3 h-10 w-10 items-center justify-center rounded-lg bg-black">
+          <Text className="text-xl font-bold text-white">B</Text>
         </View>
 
         <View className="flex-1">
-          <Text className="font-medium text-gray-900">MonniePoint</Text>
+          <Text className="font-medium text-gray-900">
+            Bachs Payment
+          </Text>
+
           <Text className="mt-1 text-xs text-gray-500">
-            Pay securely with Monnify
+            Pay securely with card or bank transfer
           </Text>
         </View>
+      </View>
+
+      <View className="mt-5 flex-row justify-between">
+        <Text className="text-sm text-gray-600">
+          Total Amount
+        </Text>
+
+        <Text className="text-base font-semibold text-gray-900">
+          ₦{totalAmount.toLocaleString()}
+        </Text>
       </View>
 
       <Pressable
         onPress={initializePayment}
         disabled={isLoading}
-        className={`mt-6 h-14 items-center justify-center rounded-md bg-primary ${
-          isLoading ? "opacity-60" : ""
-        }`}
+        className={`mt-6 h-14 items-center justify-center rounded-md bg-primary ${isLoading ? "opacity-60" : ""
+          }`}
       >
-        <Text className="text-base font-semibold text-white">
-          {isLoading ? "Processing..." : "Place Order"}
-        </Text>
+        {isLoading ? (
+          <View className="flex-row items-center">
+            <ActivityIndicator color="#ffffff" />
+            <Text className="ml-2 text-base font-semibold text-white">
+              {isVerifying ? "Verifying payment..." : "Processing..."}
+            </Text>
+          </View>
+        ) : (
+          <Text className="text-base font-semibold text-white">
+            Place Order
+          </Text>
+        )}
       </Pressable>
     </View>
   );

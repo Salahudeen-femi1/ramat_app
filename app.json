@@ -24,6 +24,13 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Ramat Pickup to access your camera to scan QR codes.",
+          "barcodeScannerEnabled": true
+        }
+      ],
       "expo-router",
       [
         "expo-notifications",

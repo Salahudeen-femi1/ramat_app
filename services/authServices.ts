@@ -1,5 +1,8 @@
 import api from "@/helper/axios";
 import { Extra, FoodProps, martItem, UserProps } from "@/utility/interface";
+import * as WebBrowser from "expo-web-browser";
+import * as Linking from "expo-linking";
+
 
 type ApiExtra = Partial<Extra> & { _id?: string; label?: string };
 
@@ -88,7 +91,7 @@ export const getMenuService = async (category: string, params?: {
         search: params.query
       } : undefined
   });
-  
+
   console.log(response.data);
   const items = (response.data?.items ?? []) as Array<
     Omit<FoodProps, "id" | "extras"> & {
@@ -130,11 +133,6 @@ export const paymentService = async (data: { orderId: string; }) => {
   const response = await api.post('/payments/initialize', data)
   return response.data
 }
-
-export const verifyPayment = async (reference: string) => {
-  const response = await api.get(`/payments/verify/${reference}`);
-  return response.data;
-};
 
 /**
  * Login with email and PIN
@@ -196,20 +194,75 @@ export const createOrder = async (data: {
   };
 };
 
-export const paymentInitializer = async (data: {
-  orderId: string; amount: string;
-}) => {
-  if (!data.orderId) {
-    throw new Error("Cannot initialize payment: the created order response did not include an order ID.");
-  }
-
-  const response = await api.post('/payment/initialize', data)
-  return response.data;
+interface PaymentInitializerData {
+  orderId: string;
 }
 
-export const forgotPassword = async (data: {email: string}) => {
- const response = await api.post('/auth/forgot-password', data)
- return response.data
+export const paymentInitializer = async (
+  data: PaymentInitializerData
+) => {
+  if (!data.orderId) {
+    throw new Error(
+      "Cannot initialize payment: order ID is missing."
+    );
+  }
+
+  const successUrl = Linking.createURL("payment/success");
+  const cancelUrl = Linking.createURL("payment/cancel");
+
+  const response = await api.post("/payments/initialize", {
+    orderId: data.orderId,
+    successUrl,
+    cancelUrl,
+  });
+
+  return {
+    ...response.data,
+    successUrl,
+  };
+};
+
+export const verifyPayment = async (reference: string) => {
+  if (!reference) {
+    throw new Error("Payment reference is required.");
+  }
+
+  try {
+    const response = await api.get(
+      `/payments/verify/${encodeURIComponent(reference)}`
+    );
+
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.data) {
+      return error.response.data;
+    }
+
+    throw error;
+  }
+};
+
+
+export const openBachsCheckout = async (
+  checkoutUrl: string,
+  successUrl: string
+) => {
+  if (!checkoutUrl) {
+    throw new Error("Bachs checkout URL is missing.");
+  }
+
+  const result = await WebBrowser.openAuthSessionAsync(
+    checkoutUrl,
+
+    successUrl
+  );
+
+  return result;
+};
+
+export const forgotPassword = async (data: { email: string }) => {
+  const response = await api.post('/auth/forgot-password', data)
+  return response.data
 }
 
 export const resetPassword = async (data: {
