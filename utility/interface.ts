@@ -32,15 +32,21 @@ export interface CompletedorderProps {
   id?: number | string;
   _id?: string;
   orderId?: string;
-  label: string;
+  name: string;
   ordertag: string;
   date: string;
-  time: string;
+  totalAmount: string | number; 
+  pickupTime: string;
+  createdAt: string;
+  items: {
+    name: string;
+    image: string;
+  }[];
 }
 
 export interface Extras {
   _id: string;
-  label: string;
+  name: string;
   price: string | number;
 }
 

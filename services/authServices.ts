@@ -49,7 +49,7 @@ export const onGoingOrderService = async (orderId: string) => {
 
 export const completedOrderService = async () => {
   const response = await api.get("/orders/completed");
-  // console.log("completed order response:", response.data);
+  console.log("completed order response:", response.data);
   return response.data.orders ?? [];
 }
 
