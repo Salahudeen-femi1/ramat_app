@@ -39,8 +39,13 @@ export default function Index() {
   const { cartCount } = useCart()
   const padding = usePadding();
 
-  const { data: foods = [], isLoading, isError, refetch:
-    refreshFoodItems } = useQuery<FoodProps[]>({
+  const {
+    data: foods = [],
+    isLoading,
+    isRefetching,
+    isError,
+    refetch: refreshFoodItems,
+  } = useQuery<FoodProps[]>({
       queryKey: ["foods", activeTab],
       queryFn: () => getMenuService(activeTab),
       refetchInterval: 30_000,
@@ -58,22 +63,6 @@ export default function Index() {
       return normalizedCategory === normalizedTab;
     });
   }, [activeTab, foods]);
-
-  if (isLoading) {
-    return (<ActivityIndicator
-      color="#2D5A27"
-      size="large"
-      className="my-auto self-center"
-    />)
-  }
-
-  if (isError) {
-    return (
-      <View className="flex-1 justify-center items-center">
-        <Text className="font-medium">Something went wrong. Please try again.</Text>
-      </View>
-    )
-  }
 
   const handleResetOnboarding = async () => {
     try {
@@ -172,7 +161,7 @@ export default function Index() {
             onRefresh={async () => {
               await refreshFoodItems();
             }}
-            refreshing={isLoading}
+            refreshing={isRefetching}
           />
         }
 
@@ -182,10 +171,28 @@ export default function Index() {
           </View>
         }
         ListEmptyComponent={
-          <EmptyStateCard
-            title="No items added"
-            description="Try adding food contenet from the admin side"
-          />
+          isLoading ? (
+            <View className="py-12 items-center justify-center">
+              <ActivityIndicator color="#2D5A27" size="large" />
+            </View>
+          ) : isError ? (
+            <View className="py-8 items-center justify-center">
+              <Text className="font-medium text-center">
+                Something went wrong. Please try again.
+              </Text>
+              <Pressable
+                onPress={() => void refreshFoodItems()}
+                className="mt-3 rounded-full bg-primary px-5 py-2"
+              >
+                <Text className="font-medium text-white">Try again</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <EmptyStateCard
+              title="No items added"
+              description="Try adding food contenet from the admin side"
+            />
+          )
         }
         contentContainerStyle={{ paddingBottom: 120 }}
       />

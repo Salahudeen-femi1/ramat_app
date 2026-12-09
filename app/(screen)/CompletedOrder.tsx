@@ -51,8 +51,8 @@ const CompletedOrder = () => {
                   <Text className='font-poppinsMedium'>₦{item.totalAmount}</Text>
                 </View>
                 <View className='align-items-start '>
-                  <Text className='font-poppinsLight'>{item.pickupTime}</Text>
-                  <Text className='font-poppinsLight'>{formatDate(item.createdAt)}</Text>
+                  <Text className='font-poppinsRegular'>{item.pickupTime}</Text>
+                  <Text className='font-poppinsRegular'>{formatDate(item.createdAt)}</Text>
                 </View>
 
               </View>
