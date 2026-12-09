@@ -41,14 +41,15 @@ export const getUserService = async (): Promise<{ user: UserProps; token?: strin
 
 export const onGoingOrderService = async (orderId: string) => {
   const response = await api.get(
-    `/orders/${encodeURIComponent(orderId)}/tracking`
+    `/orders/ongoing`
   );
+  // console.log("ongoing order response:", response.data);
   return response.data.orders ?? [];
 }
 
 export const completedOrderService = async () => {
-  const response = await api.get("/orders");
-  console.log("completed order response:", response.data);
+  const response = await api.get("/orders/completed");
+  // console.log("completed order response:", response.data);
   return response.data.orders ?? [];
 }
 

@@ -92,15 +92,15 @@ const ConfirmDialog = ({
                 className="w-full md:w-1/2 h-[50px] rounded-lg flex justify-center items-center font-medium disabled:opacity-50"
                 disabled={isLoading}
               >
-                <Text className="text-gray-600 font-poppinsRegular">{cancelText}</Text>
+                <Text className="text-gray-600 font-poppinsSemiBold">{cancelText}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
               onPress={onConfirm}
-              className="w-full md:w-1/2 h-[50px] bg-red-600 text-medium flex justify-center items-center rounded-lg font-poppinsRegular disabled:opacity-50"
+              className="w-full md:w-1/2 h-[50px] bg-red-600 text-medium flex justify-center items-center rounded-lg font-poppinsSemiBold disabled:opacity-50"
               disabled={isLoading}
             >
-              <Text className="text-white">
+              <Text className="text-white font-poppinsSemiBold">
                 {isLoading ? "Please wait..." : confirmText}
               </Text>
             </TouchableOpacity>

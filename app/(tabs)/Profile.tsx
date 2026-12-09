@@ -134,7 +134,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* White Main Content */}
-        <View className="mx-5 my-10 rounded-[30px] p-4 bg-gray-100 ">
+        <View className="mx-5 my-7 rounded-[30px] p-4 bg-gray-100 ">
 
           {profilePage.map((item, index) => (
             <View key={item.id}>
@@ -144,7 +144,7 @@ export default function ProfileScreen() {
                 onPress={() =>
                   handleMenuPress(item.route)
                 }
-                className="flex-row items-center justify-between py-6"
+                className="flex-row items-center justify-between py-3"
               >
 
                 <View className="flex-row items-center gap-5">

@@ -86,9 +86,11 @@ export interface OngoingOrderProps {
   _id?: string;
   orderId?: string;
   status?: string;
+  orderStatus?: string;
   orderName?: string;
   name?: string;
   amount?: string | number;
+  totalAmount?: string | number;
 }
 
 export interface martItem {
