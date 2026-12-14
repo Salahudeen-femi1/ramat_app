@@ -18,7 +18,7 @@ export default function SettingsPagesLayout() {
     >
       <Stack.Screen
         name="index"
-        options={{ title: "Legal" }}
+        options={{ title: "Help" }}
       ></Stack.Screen>
       <Stack.Screen
         name="(pages)"

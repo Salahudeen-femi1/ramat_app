@@ -122,9 +122,9 @@ export default function Index() {
           <Text className="text-xl font-poppinsMedium">
             Welcome, {user?.first_name}
           </Text>
-          <Pressable onPress={handleResetOnboarding}>
+          {/* <Pressable onPress={handleResetOnboarding}>
             <Text className="text-blue-500 underline">Onboarding</Text>
-          </Pressable>
+          </Pressable> */}
 
           <Text className="text-sm text-gray-500 font-poppinsRegular">
             What would you like to eat today?

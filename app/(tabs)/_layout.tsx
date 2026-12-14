@@ -74,7 +74,7 @@ const _layout = () => {
                     tabBarIcon: ({ focused }) => (
                         <TabIcon
                             focused={focused}
-                            icon='storefront-outline'
+                            icon={focused ? 'storefront' : 'storefront-outline'}
                             title="Minimart"
                         />
                     )
@@ -88,7 +88,7 @@ const _layout = () => {
                     tabBarIcon: ({ focused }) => (
                         <TabIcon
                             focused={focused}
-                            icon='cart-outline'
+                            icon={focused ? 'cart' : 'cart-outline'}
                             title="Order"
                         />
                     )
@@ -102,7 +102,7 @@ const _layout = () => {
                     tabBarIcon: ({ focused }) => (
                         <TabIcon
                             focused={focused}
-                            icon='person-outline'
+                            icon={focused ? 'person' : 'person-outline'}
                             title="Profile"
                         />
                     )

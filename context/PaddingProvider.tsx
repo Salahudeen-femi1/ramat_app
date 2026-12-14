@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 const padding = {
   screen: Platform.select({
-    android: 16,
+    android: 7,
     ios: 3,
     default: 16,
   }),

@@ -3,7 +3,7 @@ import * as Yup from 'yup'
 import { useFormik } from 'formik'
 import { Link, router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
 
 import ActionButton from '@/app/Component/button/ActionButton'
 import { showErrorToast, showSuccessToast } from '@/helper/toast'
@@ -72,10 +72,15 @@ export default function Register() {
         padding: padding.register
       }}
     >
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <View className=' flex-1 items-center text-center p-7'>
           <Text className='text-center font-medium text-3xl mb-3'>Let&apos;s get Started</Text>
-          <Text className='text-center text-[17px] w-80 font-medium'>We just need a bit more information. Please enter your details to get started.</Text>
+          <Text className={`text-center w-80 font-medium ${Platform.OS === 'android' ? 'text-[15px]' : 'text-[17px]'}`}>
+            We just need a bit more information. Please enter your details to get started.
+          </Text>
         </View>
 
         <View className='flex flex-col gap-4 p-3'

@@ -1,3 +1,4 @@
+import { image } from '@/app/constants/image'
 import { useAuth } from '@/context/AuthContext'
 import { usePadding } from '@/context/PaddingProvider'
 import { showErrorToast, showSuccessToast } from '@/helper/toast'
@@ -8,6 +9,7 @@ import { useMutation } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useFormik } from 'formik'
 import React, { useEffect, useRef, useState } from 'react'
+import { Image } from 'react-native'
 import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native'
 import * as Yup from 'yup'
 
@@ -136,6 +138,11 @@ export default function Login() {
 
         <Float distance={-7} duration={2500} style={styles.bag}>
           {/* <PickupBag /> */}
+          <Image
+            source={image.loginbag}
+            resizeMode="contain"
+            style={styles.bagVisual}
+          />
         </Float>
 
         <Float distance={8} duration={2100} style={[styles.card, { left: 22, top: 176, transform: [{ rotate: '-5deg' }] }]}>
@@ -223,7 +230,7 @@ export default function Login() {
                 keyboardType="number-pad"
                 maxLength={4}
                 // onFocus={() => setFocused('pin')}
-                className='focus:border-primary'
+                className='focus:border-primary text-red-600 border-white'
               />
               <Pressable
                 accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
@@ -314,33 +321,7 @@ const styles = StyleSheet.create({
   cardIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   cardLabel: { fontFamily: F.regular, fontSize: 11, color: C.muted },
   cardValue: { fontFamily: F.bold, fontSize: 14, color: C.text, letterSpacing: 0.4 },
-  bagVisual: { width: 112, height: 112, alignItems: 'center', justifyContent: 'center' },
-  bagBody: {
-    width: 100,
-    height: 100,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#0A1808',
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 10,
-  },
-  bagHandle: {
-    position: 'absolute',
-    top: 18,
-    width: 42,
-    height: 30,
-    borderRadius: 18,
-    borderWidth: 4,
-    borderColor: '#FDFBF7',
-    borderBottomWidth: 0,
-    transform: [{ translateY: -2 }],
-  },
+  bagVisual: { width: 200, height: 200, alignItems: 'center', justifyContent: 'center' },
 
   // header
   headerWrap: { position: 'absolute', top: 0, left: 0, right: 0 },
