@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   Text,
   View,
@@ -13,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import CompletedOrder from "../(screen)/CompletedOrder";
 import OngoingOrder from "../(screen)/OngoingOrder";
+import OrdersSkeleton from "../Component/skeleton/screen/OrderSkeleton";
 
 type StatusType = "ongoing" | "completed";
 
@@ -37,6 +39,7 @@ export default function TaskTabs() {
     typeof routePickupCode === "string" ? routePickupCode : "";
 
   const [status, setStatus] = useState<StatusType>("ongoing");
+  const [ordersLoading, setOrdersLoading] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
 
   // Automatically show QR modal after successful payment
@@ -53,40 +56,62 @@ export default function TaskTabs() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-
-      {/* Tabs */}
-      <View
-        style={{ marginTop: 20, marginLeft: 20 }}
-        className="mx-4 my-4 py-2 bg-gray-100 rounded-full flex-row items-center justify-center gap-3"
-      >
-        {tabs.map((tab, index) => {
-          const active = status === tab.value;
-
-          return (
-            <Pressable
-              key={index}
-              onPress={() => setStatus(tab.value)}
-              className={`px-8 py-4 rounded-full ${active ? "bg-primary" : "bg-transparent"
-                }`}
-            >
-              <Text
-                className={`font-poppinsMedium text-lg text-center ${active ? "text-white" : "text-black"
-                  }`}
-              >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Content */}
       <View className="flex-1">
-        {status === "ongoing" && (
-          <OngoingOrder orderId={order_id} />
-        )}
+        <View className="flex-1">
+          {/* Tabs */}
+          <View
+            style={{ marginTop: 20, marginLeft: 20 }}
+            className="mx-4 my-4 flex-row items-center justify-center gap-3 rounded-full bg-gray-100 py-2"
+          >
+            {tabs.map((tab, index) => {
+              const active = status === tab.value;
 
-        {status === "completed" && <CompletedOrder />}
+              return (
+                <Pressable
+                  key={index}
+                  onPress={() => {
+                    if (status !== tab.value) {
+                      setOrdersLoading(true);
+                      setStatus(tab.value);
+                    }
+                  }}
+                  className={`rounded-full ${
+                    active ? "bg-primary" : "bg-transparent"
+                  } ${Platform.OS === "android" ? "px-6 py-4" : "px-8 py-4"
+                    }`}
+                >
+                  <Text
+                    className={`text-center font-poppinsMedium ${
+                      active ? "text-white" : "text-black" } ${Platform.OS === "android" ? "text-[15px]" : "text-[18px]"
+                    }`}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Content */}
+          <View className="flex-1">
+            {status === "ongoing" && (
+              <OngoingOrder
+                orderId={order_id}
+                onLoadingChange={setOrdersLoading}
+              />
+            )}
+
+            {status === "completed" && (
+              <CompletedOrder onLoadingChange={setOrdersLoading} />
+            )}
+          </View>
+        </View>
+
+        {ordersLoading && (
+          <View className="absolute inset-0 z-10">
+            <OrdersSkeleton />
+          </View>
+        )}
       </View>
 
       {/* Payment Success QR Modal */}

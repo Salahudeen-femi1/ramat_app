@@ -4,11 +4,16 @@ import { FlatList, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import OrderCard from '../../Component/card/OrderCard'
 import EmptyStateCard from '../../Component/card/EmptyStateCard'
+import CartSkeleton from '../../Component/skeleton/screen/CartSkeleton'
 
 const Cart = () => {
-  const { cartItems, clearCart, updateQuantity, removeFromCart } = useCart()
+  const { cartItems, clearCart, updateQuantity, removeFromCart, isHydrated } = useCart()
   console.log("ITEM RECEIVED BY CART:", cartItems);
   // console.log("ITEM ID:", item._id);
+
+  if (!isHydrated) {
+    return <CartSkeleton />
+  }
 
   const subtotal = cartItems.reduce((sum, item) => {
     const base = Number(String(item.price).replace(/,/g, '')) || 0

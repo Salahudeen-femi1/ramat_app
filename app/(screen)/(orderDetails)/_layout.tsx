@@ -1,0 +1,24 @@
+import { Feather } from "@expo/vector-icons";
+import { router, Stack } from "expo-router";
+import { TouchableOpacity } from "react-native";
+
+export default function OrderDetailsLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerLeft: () => (
+          <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
+            <Feather name="chevron-left" size={24} color="#201C1C" />
+          </TouchableOpacity>
+        ),
+        headerShadowVisible: false,
+        headerTitleAlign: "center",
+      }}
+    >
+      <Stack.Screen
+        name="index"
+        options={{ title: "Order Details" }}
+      ></Stack.Screen>
+    </Stack>
+  );
+}

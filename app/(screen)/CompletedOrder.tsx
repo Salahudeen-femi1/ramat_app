@@ -2,17 +2,26 @@ import { formatDate } from '@/helper/functions'
 import { completedOrderService } from '@/services/authServices'
 import { CompletedorderProps } from '@/utility/interface'
 import { useQuery } from '@tanstack/react-query'
-import { ActivityIndicator, FlatList, Text, View } from 'react-native'
+import { router } from 'expo-router'
+import { useEffect } from 'react'
+import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from 'react-native'
 import EmptyStateCard from '../Component/card/EmptyStateCard'
-import { Image } from 'react-native'
 import { image } from '../constants/image'
 
-const CompletedOrder = () => {
+const CompletedOrder = ({
+  onLoadingChange,
+}: {
+  onLoadingChange?: (isLoading: boolean) => void
+}) => {
 
   const { data: orders = [], isLoading, isError } = useQuery<CompletedorderProps[]>({
     queryKey: ['orders', 'completed'],
     queryFn: () => completedOrderService(),
   })
+
+  useEffect(() => {
+    onLoadingChange?.(isLoading)
+  }, [isLoading, onLoadingChange])
 
   if (isError) {
     return (
@@ -38,7 +47,17 @@ const CompletedOrder = () => {
             String(item.id ?? item._id ?? item.orderId ?? `completed-order-${index}`)
           }
           renderItem={({ item }) => (
-            <View className='flex-row justify-between items-center p-3 border-b border-gray-100 mb-3'>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`View order details for ${item.name}`}
+              onPress={() =>
+                router.push({
+                  pathname: '/(screen)/(orderDetails)',
+                  params: { order: JSON.stringify(item) },
+                })
+              }
+              className='flex-row justify-between items-center p-3 border-b border-gray-100 mb-3'
+            >
               <View className='flex items-center rounded-xl bg-gray-100 h-16 w-16 p-2 justify-center'>
                 <Image
                   source={image.loginbag}
@@ -56,7 +75,7 @@ const CompletedOrder = () => {
                 </View>
 
               </View>
-            </View>
+            </Pressable>
           )}
           ListEmptyComponent={
             <EmptyStateCard

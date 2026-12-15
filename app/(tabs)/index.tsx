@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import React from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PromoCarousel from "../Component/banner/PromoCarousel";
 import EmptyStateCard from "../Component/card/EmptyStateCard";
@@ -15,6 +15,7 @@ import SearchBar from "../Component/search/SearchBar";
 import { image } from "../constants/image";
 import { usePadding } from "@/context/PaddingProvider";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import MenuSkeleton from "../Component/skeleton/screen/MenuSkeleton";
 const promoImages = [
   {
     id: "1",
@@ -63,6 +64,10 @@ export default function Index() {
       return normalizedCategory === normalizedTab;
     });
   }, [activeTab, foods]);
+
+  if (isLoading) {
+    return <MenuSkeleton showCart={cartCount > 0} />;
+  }
 
   const handleResetOnboarding = async () => {
     try {
@@ -171,11 +176,7 @@ export default function Index() {
           </View>
         }
         ListEmptyComponent={
-          isLoading ? (
-            <View className="py-12 items-center justify-center">
-              <ActivityIndicator color="#2D5A27" size="large" />
-            </View>
-          ) : isError ? (
+          isError ? (
             <View className="py-8 items-center justify-center">
               <Text className="font-medium text-center">
                 Something went wrong. Please try again.

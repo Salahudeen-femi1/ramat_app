@@ -15,6 +15,7 @@ import {
 import Toast from "react-native-toast-message";
 import ConfirmDialog from "../Component/modal/ConfirmDialog";
 import { useAuth } from "@/context/AuthContext";
+import ProfileSkeleton from "../Component/skeleton/screen/ProfileSkeleton";
 
 const profilePage = [
   {
@@ -32,7 +33,7 @@ const profilePage = [
 ];
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isLoading } = useAuth();
   const [openModal, setOpenModal] = React.useState(false);
 
   const handleMenuPress = (route: string) => {
@@ -66,6 +67,10 @@ export default function ProfileScreen() {
   const displayName = user ? `${user.first_name} ${user.last_name}` : "User";
   const displayEmail = user?.email || "user@example.com";
 
+  if (isLoading) {
+    return <ProfileSkeleton />;
+  }
+
   return (
     <View className="flex-1 bg-white ">
 
@@ -75,7 +80,7 @@ export default function ProfileScreen() {
       >
 
         {/* Profile Section */}
-        <View className={`items-center bg-primary rounded-b-[50px] h-[350px] relative border overflow-hidden ${Platform.OS === 'android' ? 'pt-15 border-3' : 'pt-28'}`}>
+        <View className={`items-center bg-primary rounded-b-[50px] h-[350px] relative border overflow-hidden ${Platform.OS === 'android' ? 'pt-20' : 'pt-28'}`}>
 
           {/* Avatar */}
           <View className="w-[150px] h-[150px] rounded-full border-[10px] border-[#E8E8E8] items-center justify-center fixed z-10 overflow-hidden">
@@ -91,15 +96,14 @@ export default function ProfileScreen() {
           <View className="bg-white/10 h-60 w-60 rounded-full absolute -left-20 top-3" />
           <View className="bg-white/10 h-60 w-60 rounded-full absolute -right-10 bottom-0" />
           {/* Name */}
-          <Text className="text-white text-[25px] font-poppinsMedium uppercase mt-3"
-          >
+          <Text className={`text-white text-[25px] font-poppinsMedium uppercase mt-3 ${Platform.OS === 'android' ? 'text-[20px]' : 'text-[25px]'}`}>
             {displayName}
           </Text>
 
           {/* Email */}
           <View className="flex-row items-center gap-2 px-6 py-2 rounded-full bg-white/20 mt-1">
             <Ionicons name="mail-outline" size={22} color="white" />
-            <Text className="text-white text-[18px] font-poppinsMedium">
+            <Text className={`text-white text-[18px] font-poppinsMedium ${Platform.OS === 'android' ? 'text-[12px]' : 'text-[18px]'}`}>
               {displayEmail.slice(0, 25) + (displayEmail.length > 25 ? "..." : "")}
             </Text>
           </View>
@@ -107,7 +111,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* White Main Content */}
-        <View className="mx-5 my-7 rounded-[30px] p-4 bg-gray-100 ">
+        <View className="mx-5 my-10 rounded-[30px] p-4 bg-gray-100 ">
 
           {profilePage.map((item, index) => (
             <View key={item.id}>

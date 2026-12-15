@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import React from 'react'
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import PromoCarousel from '../Component/banner/PromoCarousel'
 import { image } from '../constants/image'
@@ -14,6 +14,7 @@ import SearchBar from '../Component/search/SearchBar'
 
 import MartCard from '../Component/card/MartCard'
 import { useCart } from '@/context/CartContext'
+import MiniMarketSkeleton from '../Component/skeleton/screen/MiniMarketSkeleton'
 
 const promoImages = [
   {
@@ -57,13 +58,7 @@ const Minimart = () => {
   }, [activeTab, martItems]);
 
   if (isLoading) {
-    return (
-      <ActivityIndicator
-        color="2D5A27"
-        size="large"
-        className="my-auto self-cenetr"
-      />
-    )
+    return <MiniMarketSkeleton showCart={cartCount > 0} />
   }
 
   if (isError) {

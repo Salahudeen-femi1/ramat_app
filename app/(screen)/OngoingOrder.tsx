@@ -197,7 +197,13 @@ function OrderCard({
   );
 }
 
-export default function OngoingOrder({ orderId }: { orderId: string }) {
+export default function OngoingOrder({
+  orderId,
+  onLoadingChange,
+}: {
+  orderId: string;
+  onLoadingChange?: (isLoading: boolean) => void;
+}) {
   const [listHeight, setListHeight] = React.useState(0);
   const [listHeaderHeight, setListHeaderHeight] = React.useState(0);
   const {
@@ -212,6 +218,10 @@ export default function OngoingOrder({ orderId }: { orderId: string }) {
     enabled: Boolean(orderId),
     refetchInterval: 30_000,
   });
+
+  React.useEffect(() => {
+    onLoadingChange?.(ongoingLoading);
+  }, [ongoingLoading, onLoadingChange]);
 
   if (ongoingError) {
     return (

@@ -1,6 +1,5 @@
 import { Feather } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
-import React from "react";
 import { TouchableOpacity } from "react-native";
 
 export default function SettingsPagesLayout() {

@@ -14,6 +14,10 @@ import * as Linking from "expo-linking";
 import { useOrder } from "@/services/hook";
 import { useCart } from "@/context/CartContext";
 import api, { getErrorMessage } from "@/helper/axios";
+import {
+  calculateCartPricing,
+  formatNaira,
+} from "@/utility/orderPricing";
 
 export default function PaymentMethod() {
   const { pickupTime: routePickupTime } =
@@ -24,19 +28,7 @@ export default function PaymentMethod() {
 
   const [isInitializing, setIsInitializing] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-
-  // Calculate total amount
-  const totalAmount = cartItems.reduce((total, item) => {
-    const price = Number(String(item.price).replace(/,/g, "")) || 0;
-
-    const extras = item.extras.reduce(
-      (sum, extra) =>
-        sum + (Number(String(extra.price).replace(/,/g, "")) || 0),
-      0
-    );
-
-    return total + (price + extras) * item.quantity;
-  }, 0);
+  const pricing = calculateCartPricing(cartItems);
 
   // Verify payment with Ramat backend
 
@@ -122,6 +114,10 @@ export default function PaymentMethod() {
         throw new Error("Your cart is empty.");
       }
 
+      if (!pricing.valid) {
+        throw new Error(pricing.error);
+      }
+
       const items = cartItems.map((item) => {
         if (!item.id) {
           throw new Error(`Product ID is missing for ${item.name}.`);
@@ -143,6 +139,7 @@ export default function PaymentMethod() {
       const order = await orderMutation.mutateAsync({
         pickupTime,
         items,
+        serviceFee: pricing.serviceFee,
       });
 
       if (!order.orderId) {
@@ -216,19 +213,42 @@ export default function PaymentMethod() {
       </View>
 
       <View className="mt-5 flex-row justify-between">
-        <Text className="text-sm text-gray-600">
-          Total Amount
-        </Text>
-
-        <Text className="text-base font-semibold text-gray-900">
-          ₦{totalAmount.toLocaleString()}
-        </Text>
+        <View className="flex-1">
+          {pricing.valid ? (
+            <>
+              <View className="mb-2 flex-row justify-between">
+                <Text className="text-sm text-gray-600">Subtotal</Text>
+                <Text className="text-sm text-gray-900">
+                  {formatNaira(pricing.subtotal)}
+                </Text>
+              </View>
+              <View className="mb-2 flex-row justify-between">
+                <Text className="text-sm text-gray-600">
+                  Service fee (0.75%)
+                </Text>
+                <Text className="text-sm text-gray-900">
+                  {formatNaira(pricing.serviceFee)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between">
+                <Text className="text-sm font-semibold text-gray-900">
+                  Total Amount
+                </Text>
+                <Text className="text-base font-semibold text-gray-900">
+                  {formatNaira(pricing.total)}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <Text className="text-sm text-red-600">{pricing.error}</Text>
+          )}
+        </View>
       </View>
 
       <Pressable
         onPress={initializePayment}
-        disabled={isLoading}
-        className={`mt-6 h-14 items-center justify-center rounded-md bg-primary ${isLoading ? "opacity-60" : ""
+        disabled={isLoading || !pricing.valid || cartItems.length === 0}
+        className={`mt-6 h-14 items-center justify-center rounded-md bg-primary ${isLoading || !pricing.valid || cartItems.length === 0 ? "opacity-60" : ""
           }`}
       >
         {isLoading ? (

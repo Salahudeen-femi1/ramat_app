@@ -113,6 +113,13 @@ export const verificationEmailService = async (data: { email: string; otp: strin
   return response.data;
 };
 
+export const orderSummary = async (orderId: string) => {
+  const response = await api.get(
+    `/orders/${encodeURIComponent(orderId)}/summary`,
+  );
+  return response.data;
+}
+
 export const availabilityService = async () => {
   const response = await api.get("/menu");
   return response.data;
@@ -174,6 +181,7 @@ export const registerService = async (data: {
 
 export const createOrder = async (data: {
   pickupTime: string;
+  serviceFee: number;
   items: {
     menuItem: string;
     itemType: string;

@@ -29,6 +29,7 @@ import '@/utility/notificationHandler';
 import { setupNotificationNavigation } from "@/utility/notificationNavigation";
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotifications } from "@/utility/registerPushNotification";
+import { configureNotificationChannel } from "@/utility/notificationonfig";
 
 const queryClient = new QueryClient();
 
@@ -71,6 +72,10 @@ function RootLayoutContent() {
     checkAuth()
   }, [isLoading, checkAuth]);
 
+  useEffect(() => {
+    configureNotificationChannel();
+  }, []);
+
   const [fontsLoaded, error] = useFonts({
     poppinsThin: Poppins_100Thin,
     poppinsExtraLight: Poppins_200ExtraLight,
@@ -103,68 +108,68 @@ function RootLayoutContent() {
 
   if (isLoading) return <SessionLoadingScreen />;
 
-return (
-  <Stack screenOptions={{ headerShown: false }}>
-    <Stack.Screen
-      name="(tabs)"
-      options={{ headerShown: false }}
-    />
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false }}
+      />
 
-    <Stack.Screen
-      name="(auth)"
-      options={{ headerShown: false }}
-    />
+      <Stack.Screen
+        name="(auth)"
+        options={{ headerShown: false }}
+      />
 
-    <Stack.Screen
-      name="(onboarding)"
-      options={{ headerShown: false }}
-    />
+      <Stack.Screen
+        name="(onboarding)"
+        options={{ headerShown: false }}
+      />
 
-    <Stack.Screen
-      name="(screen)/(cart)"
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name="pages/Checkout"
-      options={{
-        headerShown: true,
-        title: 'Checkout',
+      <Stack.Screen
+        name="(screen)/(cart)"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="pages/Checkout"
+        options={{
+          headerShown: true,
+          title: 'Checkout',
 
-        // Normal React Native styles
-        headerStyle: {
-          backgroundColor: '#fff',
-        },
+          // Normal React Native styles
+          headerStyle: {
+            backgroundColor: '#fff',
+          },
 
-        headerTitleStyle: {
-          fontSize: 20,
-          fontWeight: '300',
-          color: '#000',
-        },
+          headerTitleStyle: {
+            fontSize: 20,
+            fontWeight: '300',
+            color: '#000',
+          },
 
-        headerShadowVisible: false,
+          headerShadowVisible: false,
 
-        headerTitleAlign: 'center',
+          headerTitleAlign: 'center',
 
-        // Tailwind works here
-        headerLeft: () => (
-          <Pressable
-            onPress={() => router.back()}
-            className="ml-2 p-2 rounded-full bg-gray-100 active:opacity-70"
-          >
-            <Feather
-              name="chevron-left"
-              size={24}
-              color="black"
-            />
-          </Pressable>
-        ),
-      }}
-    />
+          // Tailwind works here
+          headerLeft: () => (
+            <Pressable
+              onPress={() => router.back()}
+              className="ml-2 p-2 rounded-full bg-gray-100 active:opacity-70"
+            >
+              <Feather
+                name="chevron-left"
+                size={24}
+                color="black"
+              />
+            </Pressable>
+          ),
+        }}
+      />
 
-  </Stack>
-);
+    </Stack>
+  );
 }
 
 function SessionLoadingScreen() {
