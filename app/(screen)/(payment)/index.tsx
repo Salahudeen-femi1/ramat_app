@@ -64,14 +64,14 @@ export default function PaymentMethod() {
       await clearCart();
 
       // Step 4: Navigate to Order screen
-     router.replace({
-  pathname: "/(tabs)/Order",
-  params: {
-    order_id: String(orderId),
-  qrCode,
-  pickupCode: pickupCode ?? "",
-  },
-});
+      router.replace({
+        pathname: "/(tabs)/Order",
+        params: {
+          order_id: String(orderId),
+          qrCode,
+          pickupCode: pickupCode ?? "",
+        },
+      });
 
     } catch (error) {
       console.error("Payment verification or QR fetching error:", error);

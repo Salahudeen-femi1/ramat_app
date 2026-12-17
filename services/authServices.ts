@@ -63,12 +63,17 @@ export const orderPickupQrService = async (
     throw new Error("The order response did not include a pickup QR code.");
   }
 
-  const pickupCode = response.data?.pickupCode;
+  const rawPickupCode = response.data?.pickupCode;
+  const pickupCode =
+    typeof rawPickupCode === "string" && rawPickupCode.trim()
+      ? rawPickupCode.trim()
+      : typeof rawPickupCode === "number" && Number.isFinite(rawPickupCode)
+        ? String(rawPickupCode)
+        : undefined;
+
   return {
-    qrCode,
-    ...(typeof pickupCode === "string" && pickupCode.trim()
-      ? { pickupCode }
-      : {}),
+    qrCode: qrCode.trim(),
+    ...(pickupCode ? { pickupCode } : {}),
   };
 };
 

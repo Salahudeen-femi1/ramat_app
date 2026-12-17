@@ -261,7 +261,7 @@ function OrderCard({
             <View style={styles.pickupModalIcon}>
               <Ionicons name="checkmark-circle" size={38} color="#2D5A27" />
             </View>
-            <Text style={styles.pickupModalTitle}>Ready for pickup?</Text>
+            <Text style={styles.pickupModalTitle}>Your pickup QR code</Text>
             <Text style={styles.pickupModalCopy}>
               Show this QR code to the vendor when collecting your order.
             </Text>
