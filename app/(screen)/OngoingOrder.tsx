@@ -1,7 +1,10 @@
 import React from "react";
 import {
+  Alert,
   ActivityIndicator,
   FlatList,
+  Image,
+  Modal,
   RefreshControl,
   StyleSheet,
   Text,
@@ -12,7 +15,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 
 import EmptyStateCard from "../Component/card/EmptyStateCard";
-import { onGoingOrderService } from "@/services/authServices";
+import {
+  onGoingOrderService,
+  orderPickupQrService,
+} from "@/services/authServices";
 import { OngoingOrderProps } from "@/utility/interface";
 
 const ORDER_STEPS = [
@@ -138,12 +144,43 @@ function OrderCard({
   item: OngoingOrderProps;
   minHeight: number;
 }) {
+  const [pickupDetails, setPickupDetails] = React.useState<{
+    qrCode: string;
+    pickupCode?: string;
+  } | null>(null);
+  const [isLoadingPickupQr, setIsLoadingPickupQr] = React.useState(false);
+  const [showPickupQr, setShowPickupQr] = React.useState(false);
   const status = item.orderStatus ?? item.status;
   const orderNumber = item.id ?? item._id ?? item.orderId;
   const amount = item.totalAmount ?? item.amount;
+  const normalizedStatus = normalizeStatus(status);
   const isCancelled =
-    normalizeStatus(status) === "cancelled" ||
-    normalizeStatus(status) === "canceled";
+    normalizedStatus === "cancelled" || normalizedStatus === "canceled";
+  const isPickedUp = ["picked", "pickedup", "complete", "completed"].includes(
+    normalizedStatus,
+  );
+  const canShowPickupQr = orderNumber != null && !isCancelled && !isPickedUp;
+
+  const handleShowPickupQr = async () => {
+    if (orderNumber == null) {
+      return;
+    }
+
+    try {
+      setIsLoadingPickupQr(true);
+      const details = await orderPickupQrService(String(orderNumber));
+      setPickupDetails(details);
+      setShowPickupQr(true);
+    } catch (error) {
+      console.error("Unable to load order pickup QR code:", error);
+      Alert.alert(
+        "Pickup code unavailable",
+        "We couldn't load this order's pickup QR code. Please try again.",
+      );
+    } finally {
+      setIsLoadingPickupQr(false);
+    }
+  };
 
   return (
     <View style={[styles.orderCard, { minHeight }]}>
@@ -187,12 +224,73 @@ function OrderCard({
       <View style={styles.cardDivider} />
       <OrderTracker status={status} />
 
+      {canShowPickupQr && (
+        <TouchableOpacity
+          style={styles.pickupButton}
+          onPress={() => void handleShowPickupQr()}
+          disabled={isLoadingPickupQr}
+          accessibilityRole="button"
+          accessibilityLabel={`Show pickup QR code for order ${String(orderNumber)}`}
+        >
+          {isLoadingPickupQr ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Ionicons name="scan-outline" size={19} color="#FFFFFF" />
+          )}
+          <Text style={styles.pickupButtonText}>
+            {isLoadingPickupQr ? "Loading pickup code..." : "Show pickup QR"}
+          </Text>
+        </TouchableOpacity>
+      )}
+
       {amount != null && (
         <View style={styles.amountRow}>
           <Text style={styles.amountLabel}>Order total</Text>
           <Text style={styles.amountValue}>₦{String(amount)}</Text>
         </View>
       )}
+
+      <Modal
+        visible={showPickupQr}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPickupQr(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.pickupModal}>
+            <View style={styles.pickupModalIcon}>
+              <Ionicons name="checkmark-circle" size={38} color="#2D5A27" />
+            </View>
+            <Text style={styles.pickupModalTitle}>Ready for pickup?</Text>
+            <Text style={styles.pickupModalCopy}>
+              Show this QR code to the vendor when collecting your order.
+            </Text>
+            {pickupDetails?.qrCode ? (
+              <Image
+                source={{ uri: pickupDetails.qrCode }}
+                style={styles.pickupQrImage}
+                resizeMode="contain"
+                accessibilityLabel="Order pickup QR code"
+              />
+            ) : null}
+            {pickupDetails?.pickupCode ? (
+              <View style={styles.pickupCodeWrap}>
+                <Text style={styles.pickupCodeLabel}>PICKUP CODE</Text>
+                <Text style={styles.pickupCodeValue}>
+                  {pickupDetails.pickupCode}
+                </Text>
+              </View>
+            ) : null}
+            <TouchableOpacity
+              style={styles.closePickupButton}
+              onPress={() => setShowPickupQr(false)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.closePickupButtonText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -206,6 +304,7 @@ export default function OngoingOrder({
 }) {
   const [listHeight, setListHeight] = React.useState(0);
   const [listHeaderHeight, setListHeaderHeight] = React.useState(0);
+
   const {
     data: ongoingOrders = [],
     isLoading: ongoingLoading,
@@ -216,7 +315,11 @@ export default function OngoingOrder({
     queryKey: ["orders", "ongoing", orderId],
     queryFn: () => onGoingOrderService(orderId),
     enabled: Boolean(orderId),
-    refetchInterval: 30_000,
+    staleTime: 0,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchIntervalInBackground: true,
   });
 
   React.useEffect(() => {
@@ -283,11 +386,14 @@ export default function OngoingOrder({
             <View style={styles.headerIcon}>
               <Ionicons name="receipt-outline" size={22} color="#2D5A27" />
             </View>
-            <View>
-              <Text style={styles.heading}>On the way to ready</Text>
-              <Text style={styles.subheading}>
-                Follow your order from kitchen to pickup.
-              </Text>
+
+            <View style={styles.headerCopy}>
+              <View>
+                <Text style={styles.heading}>On the way to ready</Text>
+                <Text style={styles.subheading}>
+                  Track your order and show its pickup QR when collecting.
+                </Text>
+              </View>
             </View>
           </View>
         }
@@ -329,6 +435,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 20,
+  },
+  headerCopy: {
+    flex: 1,
   },
   headerIcon: {
     width: 46,
@@ -587,6 +696,92 @@ const styles = StyleSheet.create({
     color: "#1E2A20",
     fontSize: 14,
     fontWeight: "700",
+  },
+  pickupButton: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    borderRadius: 14,
+    backgroundColor: "#2D5A27",
+    marginTop: 16,
+    paddingHorizontal: 16,
+  },
+  pickupButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  pickupModal: {
+    width: "100%",
+    alignItems: "center",
+    borderRadius: 24,
+    backgroundColor: "#FFFFFF",
+    padding: 24,
+  },
+  pickupModalIcon: {
+    width: 60,
+    height: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 30,
+    backgroundColor: "#EAF2E8",
+    marginBottom: 12,
+  },
+  pickupModalTitle: {
+    color: "#18251A",
+    fontSize: 19,
+    fontWeight: "700",
+  },
+  pickupModalCopy: {
+    color: "#798179",
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: "center",
+    marginTop: 8,
+  },
+  pickupQrImage: {
+    width: 210,
+    height: 210,
+    marginTop: 18,
+  },
+  pickupCodeWrap: {
+    alignItems: "center",
+    marginTop: 12,
+  },
+  pickupCodeLabel: {
+    color: "#798179",
+    fontSize: 10,
+    fontWeight: "600",
+    letterSpacing: 1,
+  },
+  pickupCodeValue: {
+    color: "#2D5A27",
+    fontSize: 23,
+    fontWeight: "700",
+    marginTop: 4,
+  },
+  closePickupButton: {
+    width: "100%",
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: "#2D5A27",
+    marginTop: 22,
+  },
+  closePickupButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
   },
   emptyState: {
     flex: 1,

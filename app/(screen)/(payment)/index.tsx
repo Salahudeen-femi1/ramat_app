@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 
+import { orderPickupQrService } from "@/services/authServices";
 import { useOrder } from "@/services/hook";
 import { useCart } from "@/context/CartContext";
 import api, { getErrorMessage } from "@/helper/axios";
@@ -57,15 +58,7 @@ export default function PaymentMethod() {
       }
 
       // Step 2: Fetch the order QR code
-      const qrResponse = await api.get(
-        `/orders/${encodeURIComponent(orderId)}/qrcode`
-      );
-
-      const qrCode = qrResponse.data.qrCode;
-
-      if (!qrCode) {
-        throw new Error("QR code was not returned by the server.");
-      }
+      const { qrCode, pickupCode } = await orderPickupQrService(orderId);
 
       // Step 3: Clear cart after successful payment and QR retrieval
       await clearCart();
@@ -75,8 +68,8 @@ export default function PaymentMethod() {
   pathname: "/(tabs)/Order",
   params: {
     order_id: String(orderId),
-    qrCode: String(qrResponse.data.qrCode),
-    pickupCode: String(qrResponse.data.pickupCode ?? ""),
+  qrCode,
+  pickupCode: pickupCode ?? "",
   },
 });
 

@@ -16,11 +16,11 @@ import {
   useFonts,
 } from "@expo-google-fonts/poppins";
 import { Feather } from "@expo/vector-icons";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useRef } from "react";
-import { ActivityIndicator, Animated, Easing, Platform, Pressable, StatusBar, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, Platform, Pressable, StatusBar, Text, View, AppState } from "react-native";
 import Toast from "react-native-toast-message";
 import './globals.css';
 import { image } from "./constants/image";
@@ -29,7 +29,6 @@ import '@/utility/notificationHandler';
 import { setupNotificationNavigation } from "@/utility/notificationNavigation";
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotifications } from "@/utility/registerPushNotification";
-import { configureNotificationChannel } from "@/utility/notificationonfig";
 
 const queryClient = new QueryClient();
 
@@ -72,10 +71,6 @@ function RootLayoutContent() {
     checkAuth()
   }, [isLoading, checkAuth]);
 
-  useEffect(() => {
-    configureNotificationChannel();
-  }, []);
-
   const [fontsLoaded, error] = useFonts({
     poppinsThin: Poppins_100Thin,
     poppinsExtraLight: Poppins_200ExtraLight,
@@ -101,6 +96,19 @@ function RootLayoutContent() {
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded, error]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener(
+      "change",
+      (status) => {
+        if (Platform.OS !== "web") {
+          focusManager.setFocused(status === "active");
+        }
+      }
+    );
+
+    return () => subscription.remove();
+  }, []);
 
   if (!fontsLoaded && !error) {
     return <SessionLoadingScreen />;

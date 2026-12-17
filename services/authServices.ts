@@ -47,6 +47,31 @@ export const onGoingOrderService = async (orderId: string) => {
   return response.data.orders ?? [];
 }
 
+export const orderPickupQrService = async (
+  orderId: string,
+): Promise<{ qrCode: string; pickupCode?: string }> => {
+  if (!orderId) {
+    throw new Error("An order ID is required to fetch its pickup QR code.");
+  }
+
+  const response = await api.get(
+    `/orders/${encodeURIComponent(orderId)}/qrcode`,
+  );
+  const qrCode = response.data?.qrCode;
+
+  if (typeof qrCode !== "string" || !qrCode.trim()) {
+    throw new Error("The order response did not include a pickup QR code.");
+  }
+
+  const pickupCode = response.data?.pickupCode;
+  return {
+    qrCode,
+    ...(typeof pickupCode === "string" && pickupCode.trim()
+      ? { pickupCode }
+      : {}),
+  };
+};
+
 export const completedOrderService = async () => {
   const response = await api.get("/orders/completed");
   console.log("completed order response:", response.data);
