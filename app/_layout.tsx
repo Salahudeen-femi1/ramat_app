@@ -196,7 +196,7 @@ function SessionLoadingScreen() {
   }, [entrance]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-white px-8">
+    <View className="flex-1 items-center justify-center bg-primary px-8">
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <Animated.View
@@ -216,16 +216,16 @@ function SessionLoadingScreen() {
         />
 
         <View className="mt-3">
-          <Text className="text-center text-3xl font-poppinsBold text-primary">
+          <Text className="text-center text-3xl font-poppinsBold text-white">
             Ramat
           </Text>
-          <Text className="text-center text-3xl font-poppinsBold text-primary">
+          <Text className="text-center text-3xl font-poppinsBold text-white">
             Pickup
           </Text>
         </View>
       </Animated.View>
       <ActivityIndicator className="mt-6" size="small" color="#2D5A27" />
-      <Text className="mt-3 text-center text-primary">
+      <Text className="mt-3 text-center text-white">
         Getting things ready...
       </Text>
     </View>
